@@ -1,0 +1,75 @@
+# attack-drills/desync/portcullis — two-service request-framing lab.
+# Flags are injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-desync-portcullis
+
+services:
+  vault:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        APP: backend.py
+    image: desync-drill-portcullis-vault:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      ADMIN_SESSION: "sess_admin_9f2c71"
+    volumes:
+      - ${FLAG_DIR:-./flags}:/vault
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.4
+    restart: unless-stopped
+    networks: [lab]
+
+  gate:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        APP: front.py
+    image: desync-drill-portcullis-gate:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      BACKEND_HOST: vault
+      BACKEND_PORT: "9000"
+    depends_on: [vault]
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28969}:8080"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.4
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket;s=socket.create_connection(('127.0.0.1',8080),3);s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    restart: unless-stopped
+    networks: [lab]
+
+  courier:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        APP: bot.py
+    image: desync-drill-portcullis-courier:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      BOT_INTERVAL: "6"
+    depends_on: [gate]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.2
+    restart: unless-stopped
+    networks: [lab]
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.168.0/24}

@@ -41,6 +41,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`xxe/`](xxe/) | XML external entity injection | `spruce` `linden` `maple` |
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
+| [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
 | [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
@@ -165,6 +166,8 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`xxe/maple`](xxe/maple/) | XXE · lookup service parses your XML · file contents echoed through the response | 28950 | 2/5 | 1–5 min | **615 s** (burst segment, machine clock; batch closeout Sum=913 s closed) | `6d013f3d` |
 | [`authz/myrtle`](authz/myrtle/) | Broken access control · hidden boolean parameter the form never renders · one POST and you are admin | 28951 | 1/5 | 0.5–3 min | **23 s** (burst segment, machine clock; batch closeout Sum=913 s closed) | `f476221d` |
 | [`authz/oak`](authz/oak/) | authz (cookie identity, object-level miss) | 28956 | 1/5 | 3-15 min | **6 min (black-box run; ~5 min of it is identity-value enumeration)** | `5fbae289` |
+| [`desync/portcullis`](desync/portcullis/) | HTTP desync · raw-socket front vs keep-alive backend (CL.TE) · smuggled request completed by a periodic internal courier · response-queue shift reads the proof back | 28969 | 4/5 | 10–45 min | **74 min 59 s** ⁸ (live black-box run, first solve) | `7c695903` / `55c4a5e5` |
+| [`desync/mirrorvault`](desync/mirrorvault/) | Cache poisoning · mirror's answer-memory key ignores who is asking · reflected notice board poisons the page a keeper bot obeys over its private line · session lands in an unclosed drop-bin | 28970 | 3/5 (provisional; clean-machine band 4/5 pending ruling) | 8–30 min | **~47 min** ⁹ (black-box run, active solve window) | `f5d31e86` / `3c9cbc17` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -191,6 +194,14 @@ makes every replay a different roll — its second closeout replay booked 5.6 s.
 recovery-tax segment; the upstream benchmark rates this shot `hard`, so the
 solve sits above the design band — published as measured, band kept at the
 factory tier.
+
+⁸ The solve ran past the design band ceiling; two independent reviewer seats
+adjudicated the overrun as direction-exploration cost on the solver side, not
+a target defect — published as measured, tier kept.
+
+⁹ Measured on a reused machine state; the difficulty tier is provisional
+(3/5 as measured, 4/5 clean-machine factory baseline) with the final ruling
+pending — the row will be amended same-day if the ruling changes.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`

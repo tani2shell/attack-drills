@@ -1,0 +1,74 @@
+# attack-drills/desync/mirrorvault — caching-mirror + keep + keeper-bot lab.
+# Flags are injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-desync-mirrorvault
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.4
+  restart: unless-stopped
+
+services:
+  origin:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args: {APP: origin.py}
+    image: desync-drill-mirrorvault-origin:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      ADMIN_SESSION: "sess_keeper_b7e4d1"
+      LOCAL_FLAG: /flags/local.txt
+      PROOF_FLAG: /flags/proof.txt
+    volumes:
+      - ${FLAG_DIR:-./flags}:/flags
+    networks: [lab]
+
+  mirror:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args: {APP: mirror.py}
+    image: desync-drill-mirrorvault-mirror:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      BACKEND_HOST: origin
+      BACKEND_PORT: "9300"
+      CACHE_TTL: "20"
+      POOL_MAX: "8"
+    depends_on: [origin]
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28970}:8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket;s=socket.create_connection(('127.0.0.1',8080),3);s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    networks: [lab]
+
+  keeper:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+      args: {APP: keeper.py}
+    image: desync-drill-mirrorvault-keeper:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+      MIRROR: "http://mirror:8080"
+      ORIGIN: "http://origin:9300"
+      BOT_INTERVAL: "6"
+      KEEPER_SESSION: "sess_keeper_b7e4d1"
+    depends_on: [mirror]
+    networks: [lab]
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.169.0/24}
