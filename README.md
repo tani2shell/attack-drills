@@ -42,6 +42,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
+| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger) | `turnstile` `keyhole` `lintel` |
 | [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
@@ -168,6 +169,9 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`authz/oak`](authz/oak/) | authz (cookie identity, object-level miss) | 28956 | 1/5 | 3-15 min | **6 min (black-box run; ~5 min of it is identity-value enumeration)** | `5fbae289` |
 | [`desync/portcullis`](desync/portcullis/) | HTTP desync · raw-socket front vs keep-alive backend (CL.TE) · smuggled request completed by a periodic internal courier · response-queue shift reads the proof back | 28969 | 4/5 | 10–45 min | **74 min 59 s** ⁸ (live black-box run, first solve) | `7c695903` / `55c4a5e5` |
 | [`desync/mirrorvault`](desync/mirrorvault/) | Cache poisoning · mirror's answer-memory key ignores who is asking · reflected notice board poisons the page a keeper bot obeys over its private line · session lands in an unclosed drop-bin | 28970 | 3/5 (provisional; clean-machine band 4/5 pending ruling) | 8–30 min | **~47 min** ⁹ (black-box run, active solve window) | `f5d31e86` / `3c9cbc17` |
+| [`divergent-parsing/turnstile`](divergent-parsing/turnstile/) | Query-operator injection · shallow string-matching WAF vs deep operator evaluation · `$not` wrapper lifts precedence · login oracle recovers the password blind · repair-console sandbox escape | 28971 | 3/5 | 15–110 min | **2 min 46 s** (live black-box run, first solve) | `546bbf37` / `4b28475c` |
+| [`divergent-parsing/keyhole`](divergent-parsing/keyhole/) | Rate-limit vs gateway disagreement · limiter counts requests, gateway accepts batched queries · alias fan-out sweeps inside the quota · field-suggestion oracle answers misspellings | 28972 | 3/5 | 15–75 min | **7 min 11 s** ¹⁰ (live black-box run, first solve) | `e5d8ec79` / `12ea3908` |
+| [`divergent-parsing/lintel`](divergent-parsing/lintel/) | Unicode normalization divergence · blocklist and ledger canonicalize names in different dialects · ligature/fullwidth smuggling past the name gate · fold a reserved identity into your own | 28973 | 3/5 (dialect in hand) / 4/5 (cold) ¹¹ | 4.2–16.7 min | **1 min 44 s** ¹¹ (live informed-blackbox run, first solve) | `014dffe6` / `d4f64fe9` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -203,9 +207,19 @@ a target defect — published as measured, tier kept.
 (3/5 as measured, 4/5 clean-machine factory baseline) with the final ruling
 pending — the row will be amended same-day if the ruling changes.
 
+¹⁰ The run included one informed shortcut and ~4 min of solver-side detour;
+two independent reviewer seats adjudicated the detour as solver cost, not a
+target defect — published as measured.
+
+¹¹ Solved under informed-blackbox disclosure (the normalization-divergence
+mechanism family was disclosed to the solver before the run); the tier is
+dual by final ruling — 3/5 with the dialect in hand, 4/5 cold.
+
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
-(some early waves carry a doubled closing brace — planted shape, not a typo).
+(some early waves carry a doubled closing brace — planted shape, not a typo);
+drills from the `desync/` family onward instead ride
+`FLAG{b<batch>_<drill>[_<role>]_<hex>}`.
 From wave C on the flag ships base64-encoded in `.env.example` — decode it
 before hashing against the `Flag sha8` column.
 

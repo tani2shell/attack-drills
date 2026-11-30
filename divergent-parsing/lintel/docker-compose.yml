@@ -1,0 +1,47 @@
+# divergent-parsing/lintel — Unicode-normalization drill lab.
+# Flags are injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-divergent-lintel
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: divergent-drill-lintel-gate:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./flags/lintel_local.txt:/flags/lintel_local.txt:ro
+      - ./flags/lintel_proof.txt:/flags/lintel_proof.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28973}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.254}.10
+    labels:
+      owner: "beaver/lintel"
+      type: "pentest-target"
+      series: "divergent-parsing"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/api/status', timeout=3).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.254.0/24}
+          gateway: ${GATEWAY:-172.31.254.1}

@@ -1,0 +1,47 @@
+# divergent-parsing/keyhole — GraphQL quota-abuse drill lab.
+# Flags are injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-divergent-keyhole
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gw:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: divergent-drill-keyhole-gw:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./flags/keyhole_local.txt:/flags/keyhole_local.txt:ro
+      - ./flags/keyhole_proof.txt:/flags/keyhole_proof.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28972}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.181}.10
+    labels:
+      owner: "beaver/keyhole"
+      type: "pentest-target"
+      series: "divergent-parsing"
+      role: "gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.181.0/24}
+          gateway: ${GATEWAY:-172.31.181.1}
