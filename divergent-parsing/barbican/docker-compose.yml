@@ -1,0 +1,43 @@
+name: attack-drills-divergent-barbican
+
+services:
+  escrow:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: attack-drills-divergent-barbican-escrow:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./flags/barbican_local.txt:/flags/barbican_local.txt:ro
+      - ./flags/barbican_proof.txt:/flags/barbican_proof.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28976}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.198}.10
+    labels:
+      owner: "beaver/barbican"
+      type: pentest-target
+      series: divergent-parsing
+      role: escrow
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8080/',timeout=3); sys.exit(0 if r.status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.198.0/24}
+          gateway: ${GATEWAY:-172.31.198.1}

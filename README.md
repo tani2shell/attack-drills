@@ -42,7 +42,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
-| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers) | `turnstile` `keyhole` `lintel` `ward` |
+| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys) | `turnstile` `keyhole` `lintel` `ward` `barbican` |
 | [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib) | `hasp` |
 | [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
 
@@ -175,6 +175,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`divergent-parsing/lintel`](divergent-parsing/lintel/) | Unicode normalization divergence · blocklist and ledger canonicalize names in different dialects · ligature/fullwidth smuggling past the name gate · fold a reserved identity into your own | 28973 | 3/5 (dialect in hand) / 4/5 (cold) ¹¹ | 4.2–16.7 min | **1 min 44 s** ¹¹ (live informed-blackbox run, first solve) | `014dffe6` / `d4f64fe9` |
 | [`divergent-parsing/ward`](divergent-parsing/ward/) | Duplicate-header merge divergence · gate keeps the first value, app keeps the last · blacklist is one merged string at the gate, a list at the app · repeat `X-Client-Role` and `X-Forge-Tag` to split the two views | 28974 | 2/5 (pattern in hand) / 3.5/5 (cold) ¹² | 5–25 min | **2 min 13 s** ¹² (live informed-blackbox run, first solve) | `2c669f7f` / `bb587c5c` |
 | [`compiled-artifact/hasp`](compiled-artifact/hasp/) | Compiled-artifact static RE · bare-TCP lockbox on a custom line protocol · gate-one key derived from an XOR-masked seed inside a stripped static-pie ELF · gate-two key stitched from signed-APK dex fragments through a JNI `.so` · hardening manifest in an ELF note explains the ambiguous `NOPE` | 28975 | 3/5 (static RE in hand) / 4.5/5 (cold) ¹³ | 30–90 min | **49 min** ¹³ (live informed-blackbox run, first solve) | `c9be0339` / `7fa67f1e` |
+| [`divergent-parsing/barbican`](divergent-parsing/barbican/) | JSON duplicate-key parse divergence · the canonical escrow gateway validates and ships last-wins while the legacy billing engine folds the raw body first-wins · HMAC'd receipts re-sign clean because the divergence lives in the raw bytes · repeat `item` to ship the reliquary at candle price, repeat `role` to split the gate-side and policy-side views | 28976 | 3/5 (pattern in hand) / 4.5/5 (cold) ¹⁴ | 11–33 min | **2 min 02 s** ¹⁴ (live informed-blackbox run, first solve) | `cf8519cc` / `e9cc15e5` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -225,6 +226,11 @@ is dual by final ruling — 2/5 with the pattern in hand, 3.5/5 cold.
 ¹³ Solved under informed-blackbox disclosure (the static-RE lane on compiled
 artifacts was disclosed to the solver before the run); the tier is dual by
 final ruling — 3/5 with stripped-artifact static RE in hand, 4.5/5 cold.
+
+¹⁴ Solved under informed-blackbox disclosure (the duplicate-JSON-key
+fold-semantics family was disclosed to the solver before the run); the tier is
+dual by final ruling — 3/5 with the duplicate-key parse semantics in hand,
+4.5/5 cold.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
