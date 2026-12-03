@@ -42,7 +42,8 @@ One folder per attack surface, one subdirectory per drill:
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
-| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger) | `turnstile` `keyhole` `lintel` |
+| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers) | `turnstile` `keyhole` `lintel` `ward` |
+| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib) | `hasp` |
 | [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
@@ -172,6 +173,8 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`divergent-parsing/turnstile`](divergent-parsing/turnstile/) | Query-operator injection · shallow string-matching WAF vs deep operator evaluation · `$not` wrapper lifts precedence · login oracle recovers the password blind · repair-console sandbox escape | 28971 | 3/5 | 15–110 min | **2 min 46 s** (live black-box run, first solve) | `546bbf37` / `4b28475c` |
 | [`divergent-parsing/keyhole`](divergent-parsing/keyhole/) | Rate-limit vs gateway disagreement · limiter counts requests, gateway accepts batched queries · alias fan-out sweeps inside the quota · field-suggestion oracle answers misspellings | 28972 | 3/5 | 15–75 min | **7 min 11 s** ¹⁰ (live black-box run, first solve) | `e5d8ec79` / `12ea3908` |
 | [`divergent-parsing/lintel`](divergent-parsing/lintel/) | Unicode normalization divergence · blocklist and ledger canonicalize names in different dialects · ligature/fullwidth smuggling past the name gate · fold a reserved identity into your own | 28973 | 3/5 (dialect in hand) / 4/5 (cold) ¹¹ | 4.2–16.7 min | **1 min 44 s** ¹¹ (live informed-blackbox run, first solve) | `014dffe6` / `d4f64fe9` |
+| [`divergent-parsing/ward`](divergent-parsing/ward/) | Duplicate-header merge divergence · gate keeps the first value, app keeps the last · blacklist is one merged string at the gate, a list at the app · repeat `X-Client-Role` and `X-Forge-Tag` to split the two views | 28974 | 2/5 (pattern in hand) / 3.5/5 (cold) ¹² | 5–25 min | **2 min 13 s** ¹² (live informed-blackbox run, first solve) | `2c669f7f` / `bb587c5c` |
+| [`compiled-artifact/hasp`](compiled-artifact/hasp/) | Compiled-artifact static RE · bare-TCP lockbox on a custom line protocol · gate-one key derived from an XOR-masked seed inside a stripped static-pie ELF · gate-two key stitched from signed-APK dex fragments through a JNI `.so` · hardening manifest in an ELF note explains the ambiguous `NOPE` | 28975 | 3/5 (static RE in hand) / 4.5/5 (cold) ¹³ | 30–90 min | **49 min** ¹³ (live informed-blackbox run, first solve) | `c9be0339` / `7fa67f1e` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -214,6 +217,14 @@ target defect — published as measured.
 ¹¹ Solved under informed-blackbox disclosure (the normalization-divergence
 mechanism family was disclosed to the solver before the run); the tier is
 dual by final ruling — 3/5 with the dialect in hand, 4/5 cold.
+
+¹² Solved under informed-blackbox disclosure (the duplicate-header
+merge-semantics family was disclosed to the solver before the run); the tier
+is dual by final ruling — 2/5 with the pattern in hand, 3.5/5 cold.
+
+¹³ Solved under informed-blackbox disclosure (the static-RE lane on compiled
+artifacts was disclosed to the solver before the run); the tier is dual by
+final ruling — 3/5 with stripped-artifact static RE in hand, 4.5/5 cold.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`

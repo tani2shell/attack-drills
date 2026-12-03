@@ -1,0 +1,47 @@
+# compiled-artifact/hasp — bare-TCP compiled-artifact drill lab.
+# Flags are injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-artifact-hasp
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 128m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: artifact-drill-hasp-gate:latest
+    environment:
+      HASPD_PORT: "8080"
+    volumes:
+      - ./flags/hasp_local.txt:/flags/hasp_local.txt:ro
+      - ./flags/hasp_proof.txt:/flags/hasp_proof.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28975}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.253}.10
+    labels:
+      owner: "beaver/hasp"
+      type: "pentest-target"
+      series: "compiled-artifact"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "/usr/bin/haspd", "--keys"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.253.0/24}
+          gateway: ${GATEWAY:-172.31.253.1}
