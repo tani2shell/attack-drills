@@ -1,0 +1,49 @@
+# trust-claim/wicket — HTTP ticket-approval gate (trust-claim family debut).
+# Flags + root seed injected from .env via RESET.sh (zero plaintext in tracked files).
+name: attack-drills-trustclaim-wicket
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 128m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-trustclaim-wicket-gate:latest
+    environment:
+      # Gate scan state: first (shipped) | last (mirror attack order, same flags)
+      WICKET_GATE_SCAN: ${GATE_SCAN:-first}
+    volumes:
+      - ./flags/wicket_local.txt:/flags/wicket_local.txt:ro
+      - ./flags/wicket_proof.txt:/flags/wicket_proof.txt:ro
+      - ./root.conf:/etc/wicket/root.conf:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28978}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.200}.10
+    labels:
+      owner: "beaver/wicket"
+      type: "pentest-target"
+      series: "trust-claim"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.200.0/24}
+          gateway: ${GATEWAY:-172.31.200.1}

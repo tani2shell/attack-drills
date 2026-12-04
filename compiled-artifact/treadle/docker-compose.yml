@@ -1,0 +1,47 @@
+# compiled-artifact/treadle — loom-gate media daemon lab.
+# LOCAL flag injected from .env via RESET.sh; the proof flag NEVER enters
+# the image — it ships masked inside the artifact (GET /sealed).
+name: attack-drills-artifact-treadle
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-artifact-treadle-gate:latest
+    environment:
+      TREADLED_PORT: "8080"
+    volumes:
+      - ./flags/treadle_local.txt:/flags/treadle_local.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28979}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.46}.10
+    labels:
+      owner: "beaver/treadle"
+      type: "pentest-target"
+      series: "compiled-artifact"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "/usr/bin/treadled", "--selftest"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.46.0/24}
+          gateway: ${GATEWAY:-172.31.46.1}

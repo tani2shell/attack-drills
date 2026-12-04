@@ -1,0 +1,11 @@
+flags/
+.env
+.env.example
+root.conf
+CHALLENGE.md
+RESET.sh
+.gitignore
+.dockerignore
+README.md
+build/
+*.md

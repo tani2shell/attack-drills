@@ -3,14 +3,18 @@
 Drills where the attack surface *is* the compiled artifact. Instead of
 pages and JSON, the service hands you binaries — a stripped ELF daemon
 speaking its own line protocol, a signed APK with an obfuscated dex and
-a JNI companion — and the key (literally) lives in stripped code, dex
-fragments, and the seams between a Java shell and its native library.
-Static reverse engineering is the intended lane: no device, no emulator,
-no runtime instrumentation required.
+a JNI companion, a WebAssembly module whose arithmetic exists only as
+bytecode, an AArch64 daemon whose sole documentation is its own
+disassembly — and the key (literally) lives in stripped code, dex
+fragments, data segments, and the seams between a Java shell and its
+native library. Static reverse engineering is the intended lane: no
+device, no emulator, no runtime instrumentation required.
 
 | Drill | Port | One-liner | Tier | Measured |
 |---|---|---|---|---|
 | [hasp](./hasp/CHALLENGE.md) | 28975 | a bare-TCP lockbox answers only to two derived keys — one seed hides XOR-masked in a stripped static-pie ELF, the other is split into fragments across a signed APK's dex and JNI lib | 3/5 with stripped-artifact static RE in hand / 4.5/5 without (informed-blackbox) | 49 min |
+| [latch](./latch/CHALLENGE.md) | 28977 | the seal lives only as WASM bytecode — disassemble the arithmetic chain, evaluate it on the module's embedded 32-bit seed, XOR the token across the data-segment blob to restore the proof | 4/5 with wasm static-RE in hand / 5/5 without (informed-blackbox) | 4.9 min |
+| [treadle](./treadle/CHALLENGE.md) | 28979 | a stripped static-pie AArch64 loom daemon — recover the movz/movk+ror manifest tag, split live ladder from bait, steer the first-wins/last-wins duplicate-key fork to the clearance, open the /sealed capsule | 3/5 with a RE workbench in hand / 4.5/5 without (informed-blackbox) | 26.6 min |
 
 Each drill ships its own `CHALLENGE.md` (scenario + hint + calibration) and `RESET.sh`.
 Ports bind `127.0.0.1` only. See the [root README](../README.md) for setup.

@@ -1,0 +1,48 @@
+# compiled-artifact/latch — WASM bytecode gate lab.
+# Flags injected from .env via RESET.sh (zero hardcoded flag in image or compose).
+name: attack-drills-artifact-latch
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 128m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-artifact-latch-gate:latest
+    environment:
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      # Only the LOCAL flag rides in; the proof flag is restored by the
+      # player from the artifact blob and simply echoed back at /attest.
+      - ./flags/latch_local.txt:/flags/latch_local.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28977}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.199}.10
+    labels:
+      owner: "beaver/latch"
+      type: "pentest-target"
+      series: "compiled-artifact"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/status',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.199.0/24}
+          gateway: ${GATEWAY:-172.31.199.1}

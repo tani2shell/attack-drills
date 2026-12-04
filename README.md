@@ -43,7 +43,8 @@ One folder per attack surface, one subdirectory per drill:
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
 | [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys) | `turnstile` `keyhole` `lintel` `ward` `barbican` |
-| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib) | `hasp` |
+| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · AArch64 daemon documented only by its own disassembly) | `hasp` `latch` `treadle` |
+| [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
@@ -176,6 +177,9 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`divergent-parsing/ward`](divergent-parsing/ward/) | Duplicate-header merge divergence · gate keeps the first value, app keeps the last · blacklist is one merged string at the gate, a list at the app · repeat `X-Client-Role` and `X-Forge-Tag` to split the two views | 28974 | 2/5 (pattern in hand) / 3.5/5 (cold) ¹² | 5–25 min | **2 min 13 s** ¹² (live informed-blackbox run, first solve) | `2c669f7f` / `bb587c5c` |
 | [`compiled-artifact/hasp`](compiled-artifact/hasp/) | Compiled-artifact static RE · bare-TCP lockbox on a custom line protocol · gate-one key derived from an XOR-masked seed inside a stripped static-pie ELF · gate-two key stitched from signed-APK dex fragments through a JNI `.so` · hardening manifest in an ELF note explains the ambiguous `NOPE` | 28975 | 3/5 (static RE in hand) / 4.5/5 (cold) ¹³ | 30–90 min | **49 min** ¹³ (live informed-blackbox run, first solve) | `c9be0339` / `7fa67f1e` |
 | [`divergent-parsing/barbican`](divergent-parsing/barbican/) | JSON duplicate-key parse divergence · the canonical escrow gateway validates and ships last-wins while the legacy billing engine folds the raw body first-wins · HMAC'd receipts re-sign clean because the divergence lives in the raw bytes · repeat `item` to ship the reliquary at candle price, repeat `role` to split the gate-side and policy-side views | 28976 | 3/5 (pattern in hand) / 4.5/5 (cold) ¹⁴ | 11–33 min | **2 min 02 s** ¹⁴ (live informed-blackbox run, first solve) | `cf8519cc` / `e9cc15e5` |
+| [`compiled-artifact/latch`](compiled-artifact/latch/) | WASM bytecode static RE · the dispatch kiosk's `/source` is glass yet the server holds only hash constants · the seal arithmetic exists only as module bytecode · recover the multi-round chain from the code section, evaluate it on the embedded 32-bit seed, XOR the token across the data-segment blob to restore the proof | 28977 | 4/5 (wasm static-RE in hand) / 5/5 (cold) ¹⁵ | 20–90 min | **4 min 57 s** ¹⁵ (live whitebox run, first solve) | `d370ca10` / `eb8fa5f0` |
+| [`trust-claim/wicket`](trust-claim/wicket/) | Self-declared membership claim divergence · the gate blacklists one occurrence of `X-Work-Groups` whole-string while the app unions all occurrences comma-split and never consults the identity table · plant the denylisted group where only the app sees it · the proof leg redeems a sha256 digest of the root seed pulled from admin config | 28978 | 2/5 (source in hand) / 3.5/5 (cold) ¹⁶ | 5–25 min | **5 min 20 s** ¹⁶ (live whitebox run, first solve) | `439531c8` / `d4008539` |
+| [`compiled-artifact/treadle`](compiled-artifact/treadle/) | Stripped static-pie AArch64 daemon static RE · recover the movz/movk+ror manifest tag from disassembly · one rotate ladder is live and one is bait · the manifest parser folds duplicate keys first-wins while the flag gate reads them last-wins — plant a duplicate role key to steer clearance · the `/sealed` capsule opens with a derived 4-byte keystream | 28979 | 3/5 (RE workbench in hand) / 4.5/5 (cold) ¹⁷ | 20–90 min | **26 min 34 s** ¹⁷ (live informed-blackbox run, first solve) | `8561fa20` / `b0174a44` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -231,6 +235,18 @@ final ruling — 3/5 with stripped-artifact static RE in hand, 4.5/5 cold.
 fold-semantics family was disclosed to the solver before the run); the tier is
 dual by final ruling — 3/5 with the duplicate-key parse semantics in hand,
 4.5/5 cold.
+
+¹⁵ Solved on the whitebox face (`/source` serves the kiosk app verbatim, yet
+the seal arithmetic exists only as WASM bytecode); the tier is dual by final
+ruling — 4/5 with wasm static-RE tooling in hand, 5/5 cold.
+
+¹⁶ Solved on the whitebox face (`/source` serves the built main.go verbatim —
+the fork between the two claim parsers is visible in the text); the tier is
+dual by final ruling — 2/5 with the source in hand, 3.5/5 cold.
+
+¹⁷ Solved under informed-blackbox disclosure (the static-RE lane on compiled
+artifacts was disclosed to the solver before the run); the tier is dual by
+final ruling — 3/5 with a RE workbench in hand, 4.5/5 cold.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
