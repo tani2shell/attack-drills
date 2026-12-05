@@ -1,0 +1,6 @@
+flags/
+.env
+root.conf
+__pycache__/
+*.log
+.DS_Store

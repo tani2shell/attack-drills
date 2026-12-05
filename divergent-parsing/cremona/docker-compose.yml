@@ -1,0 +1,53 @@
+# divergent-parsing/cremona — URL decode-layer divergence gate lab.
+# Flags + root seed injected from .env via RESET.sh (zero plaintext in tracked files).
+name: attack-drills-divergent-cremona
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    image: divergent-drill-cremona-gate:latest
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      # Decode schedule: default (shipped, gate once / backend twice)
+      # | flip (mirror attack order, same flags)
+      CREMONA_MODE: ${CREMONA_MODE:-default}
+    volumes:
+      - ./flags/cremona_local.txt:/flags/cremona_local.txt:ro
+      - ./flags/cremona_proof.txt:/flags/cremona_proof.txt:ro
+      - ./root.conf:/etc/cremona/root.conf:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28980}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.47}.10
+    labels:
+      owner: "beaver/cremona"
+      type: "pentest-target"
+      series: "divergent-parsing"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3).status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.47.0/24}
+          gateway: ${GATEWAY:-172.31.47.1}

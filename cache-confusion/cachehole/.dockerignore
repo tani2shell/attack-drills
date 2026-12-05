@@ -1,0 +1,8 @@
+flags/
+.env
+.env.example
+CHALLENGE.md
+RESET.sh
+.gitignore
+.dockerignore
+README.md

@@ -1,0 +1,49 @@
+# cache-confusion/cachehole — KV-reuse review gateway drill lab.
+# Flags injected from .env via RESET.sh (zero plaintext in tracked files).
+# The engine is fully in-memory: a recreate is a full factory reset.
+name: attack-drills-cacheconfusion-cachehole
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-cacheconfusion-cachehole-gate:latest
+    read_only: true
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./flags/cachehole_local.txt:/flags/cachehole_local.txt:ro
+      - ./flags/cachehole_proof.txt:/flags/cachehole_proof.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28982}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.49}.10
+    labels:
+      owner: "beaver/cachehole"
+      type: "pentest-target"
+      series: "cache-confusion"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "/kvgate", "-healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.49.0/24}
+          gateway: ${GATEWAY:-172.31.49.1}

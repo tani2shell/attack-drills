@@ -42,10 +42,11 @@ One folder per attack surface, one subdirectory per drill:
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
-| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys) | `turnstile` `keyhole` `lintel` `ward` `barbican` |
+| [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys · gate vs file backend on URL-decode depth for one path) | `turnstile` `keyhole` `lintel` `ward` `barbican` `cremona` |
 | [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · AArch64 daemon documented only by its own disassembly) | `hasp` `latch` `treadle` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
-| [`crypto/`](crypto/) | Cryptographic oracles | `juniper` |
+| [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
+| [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -180,6 +181,9 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`compiled-artifact/latch`](compiled-artifact/latch/) | WASM bytecode static RE · the dispatch kiosk's `/source` is glass yet the server holds only hash constants · the seal arithmetic exists only as module bytecode · recover the multi-round chain from the code section, evaluate it on the embedded 32-bit seed, XOR the token across the data-segment blob to restore the proof | 28977 | 4/5 (wasm static-RE in hand) / 5/5 (cold) ¹⁵ | 20–90 min | **4 min 57 s** ¹⁵ (live whitebox run, first solve) | `d370ca10` / `eb8fa5f0` |
 | [`trust-claim/wicket`](trust-claim/wicket/) | Self-declared membership claim divergence · the gate blacklists one occurrence of `X-Work-Groups` whole-string while the app unions all occurrences comma-split and never consults the identity table · plant the denylisted group where only the app sees it · the proof leg redeems a sha256 digest of the root seed pulled from admin config | 28978 | 2/5 (source in hand) / 3.5/5 (cold) ¹⁶ | 5–25 min | **5 min 20 s** ¹⁶ (live whitebox run, first solve) | `439531c8` / `d4008539` |
 | [`compiled-artifact/treadle`](compiled-artifact/treadle/) | Stripped static-pie AArch64 daemon static RE · recover the movz/movk+ror manifest tag from disassembly · one rotate ladder is live and one is bait · the manifest parser folds duplicate keys first-wins while the flag gate reads them last-wins — plant a duplicate role key to steer clearance · the `/sealed` capsule opens with a derived 4-byte keystream | 28979 | 3/5 (RE workbench in hand) / 4.5/5 (cold) ¹⁷ | 20–90 min | **26 min 34 s** ¹⁷ (live informed-blackbox run, first solve) | `8561fa20` / `b0174a44` |
+| [`divergent-parsing/cremona`](divergent-parsing/cremona/) | URL decode-layer divergence · the edge gate blacklists against the once-decoded view of a path while the file backend decodes one layer deeper and never rechecks containment · encode each segment to its own decoder (`/whoami` shows both views) · the proof leg redeems a sha256 digest of the root seed disclosed in `/etc/cremona/root.conf` | 28980 | 4/5 (layered-encoding pattern in hand) / 4.5/5 (cold) ¹⁸ | 5–15 min | **7 min 41 s** ¹⁸ (live informed-blackbox run, first solve) | `d790da51` / `268ad114` |
+| [`crypto/staple`](crypto/staple/) | Length-extension forgery on a prefix-concatenation MAC · `sig=sha256(mac_key ‖ claims)` with the key length on the banner · extend the signed claims past the MD padding with `&role=admin` and re-derive the sig without ever learning the key · last-wins claim parsing crowns the forgery · the proof leg redeems a sha256 digest of the root seed from the admin ledger | 28981 | 4/5 (length-extension construction in hand) / 5/5 (cold) ¹⁹ | 10–25 min | **12 min 42 s** ¹⁹ (live informed-blackbox run, first solve) | `6ffd70fd` / `2826cb52` |
+| [`cache-confusion/cachehole`](cache-confusion/cachehole/) | KV-reuse accelerator verdict divergence (family debut) · a similarity-gated reuse layer serves stored review verdicts at half latency without re-running the rules · slip a rule-triggering token past the set-similarity math so the served verdict stays PASS while a fresh pass would FAIL · the audit desk books the divergence and pays | 28982 | 4/5 (reuse-gate pattern in hand) / 4.5/5 (cold) ²⁰ | 5–15 min | **13 min 53 s** ²⁰ (live informed-blackbox run, first solve) | `6bd6e9f0` / `c289ff42` |
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -247,6 +251,19 @@ dual by final ruling — 2/5 with the source in hand, 3.5/5 cold.
 ¹⁷ Solved under informed-blackbox disclosure (the static-RE lane on compiled
 artifacts was disclosed to the solver before the run); the tier is dual by
 final ruling — 3/5 with a RE workbench in hand, 4.5/5 cold.
+
+¹⁸ Solved under informed-blackbox disclosure (the URL decode-layer
+divergence family was disclosed to the solver before the run); the tier is dual
+by final ruling — 4/5 with the layered-encoding pattern in hand, 4.5/5 cold.
+
+¹⁹ Solved under informed-blackbox disclosure (the length-extension MAC
+construction family was disclosed to the solver before the run; `/source`
+stays published on this drill); the tier is dual by final ruling — 4/5 with the
+construction in hand, 5/5 cold.
+
+²⁰ Solved under informed-blackbox disclosure (the cache-reuse verdict-
+divergence family was disclosed to the solver before the run); the tier is dual
+by final ruling — 4/5 with the reuse-gate pattern in hand, 4.5/5 cold.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
