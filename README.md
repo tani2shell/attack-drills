@@ -46,7 +46,10 @@ One folder per attack surface, one subdirectory per drill:
 | [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · AArch64 daemon documented only by its own disassembly) | `hasp` `latch` `treadle` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
-| [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` |
+| [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` |
+| [`prototype-pollution/`](prototype-pollution/) | Merge writes past the whitelist into a shared layer everything inherits (validation walks own fields; trust decisions read the layer) | `spline` |
+| [`prng/`](prng/) | Published random streams reconstruct the generator — the kept-back draw becomes arithmetic | `keelson` |
+| [`jwt/`](jwt/) | Token verification trusts what the token controls (seal-material path, algorithm lane, declared rank) | `rabbet` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -184,6 +187,11 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`divergent-parsing/cremona`](divergent-parsing/cremona/) | URL decode-layer divergence · the edge gate blacklists against the once-decoded view of a path while the file backend decodes one layer deeper and never rechecks containment · encode each segment to its own decoder (`/whoami` shows both views) · the proof leg redeems a sha256 digest of the root seed disclosed in `/etc/cremona/root.conf` | 28980 | 4/5 (layered-encoding pattern in hand) / 4.5/5 (cold) ¹⁸ | 5–15 min | **7 min 41 s** ¹⁸ (live informed-blackbox run, first solve) | `d790da51` / `268ad114` |
 | [`crypto/staple`](crypto/staple/) | Length-extension forgery on a prefix-concatenation MAC · `sig=sha256(mac_key ‖ claims)` with the key length on the banner · extend the signed claims past the MD padding with `&role=admin` and re-derive the sig without ever learning the key · last-wins claim parsing crowns the forgery · the proof leg redeems a sha256 digest of the root seed from the admin ledger | 28981 | 4/5 (length-extension construction in hand) / 5/5 (cold) ¹⁹ | 10–25 min | **12 min 42 s** ¹⁹ (live informed-blackbox run, first solve) | `6ffd70fd` / `2826cb52` |
 | [`cache-confusion/cachehole`](cache-confusion/cachehole/) | KV-reuse accelerator verdict divergence (family debut) · a similarity-gated reuse layer serves stored review verdicts at half latency without re-running the rules · slip a rule-triggering token past the set-similarity math so the served verdict stays PASS while a fresh pass would FAIL · the audit desk books the divergence and pays | 28982 | 4/5 (reuse-gate pattern in hand) / 4.5/5 (cold) ²⁰ | 5–15 min | **13 min 53 s** ²⁰ (live informed-blackbox run, first solve) | `6bd6e9f0` / `c289ff42` |
+| [`cache-confusion/garret`](cache-confusion/garret/) | web cache (front-shelf deception) · the attic ledger room stores format-tokened ledger pages on a shelf keyed by the full URL including the slip number · first visit `202 COPYING`, second visit served from the shelf · the booked master's stored page hides a sealed private line the face-to-face counter never reads aloud | 28984 | 3/5 (cache-deception pattern in hand) / 4/5 (cold) ²² | 3–10 min | **0.642 s** definitional anchor / **57.6 s** conservative recon anchor ²² (live informed-blackbox run; both under the 60 s floor, fast direction) | `d8436af6` / `78d94584` |
+| [`prototype-pollution/spline`](prototype-pollution/spline/) | deep-merge prototype write (family debut) · a joinery station splices each spec into a station-wide shared blueprint and the acceptance gate reads its threshold from that shared layer · one special key writes the threshold through a door the field whitelist never inspects — set it to the only grade the station issues | 28983 | 3/5 (shared-prototype pattern in hand) / 4/5 (cold) ²¹ | 3–10 min | **12.073 s** ²¹ (live informed-blackbox run, first solve; fast direction under the 60 s floor) | `e1fb1038` / `aa85225a` |
+| [`prng/keelson`](prng/keelson/) | PRNG state recovery (family debut) · every public ticket face is one draw from a single seal drum and the harbor's watch seal is the draw that lands right after the 999-ticket board cap · untemper 624 outputs of the drum's engine, advance the state, predict draw 1000 | 28985 | 4/5 (state-recovery pattern in hand) / 4/5 (cold, n=0) ²³ | 5–15 min | **121.26 s** ²³ (informed pre-disclosure fast anchor, ×0.40 vs the 5 min class-band edge; blackbox cold sample n=0) | `ac674caf` / `915d3f0c` |
+| [`jwt/rabbet`](jwt/rabbet/) | JWT verification bypass (family debut) · the checkpoint fetches its HS256 seal material by the header's `kid`, resolving it as a relative *or absolute* file path, and honors client-declared rank · aim `kid` at an empty system material, sign with the empty key, declare `harbor-master` | 28986 | 3/5 (verification-bypass pattern in hand) / 4/5 (cold, n=0) ²⁴ | 3–10 min | **0.298 s** net ²⁴ (informed track, ×0.005; blackbox cold sample n=0) | `83e97c97` / `5472166f` |
+
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
 median ≈ 5m20s); per-drill stopwatch values are being backfilled on the next
@@ -265,13 +273,36 @@ construction in hand, 5/5 cold.
 divergence family was disclosed to the solver before the run); the tier is dual
 by final ruling — 4/5 with the reuse-gate pattern in hand, 4.5/5 cold.
 
+²¹ Solved under informed-blackbox disclosure (the shared-prototype write-back
+family was disclosed to the solver before the run); the tier is dual by factory
+ruling — 3/5 with the pattern in hand, 4/5 cold (cold-start sample n=0).
+
+²² Solved under informed-blackbox disclosure (the web-cache deception family was
+disclosed to the solver before the run); the tier is dual by factory ruling —
+3/5 with the pattern in hand, 4/5 cold (cold-start sample n=0). Both time
+anchors are published per the final ruling: the 0.642 s definitional anchor and
+the 57.6 s conservative recon anchor, against the 60 s floor — the fast
+direction is under the floor, not under the band.
+
+²³ Solved under informed-blackbox disclosure with pre-disclosure exposure of the
+mechanism class; 121.26 s is booked as the informed fast anchor (×0.40 against
+the class-band lower edge). The blackbox cold-start sample for this family is
+still n=0 — tier 4/5 both lanes by factory ruling.
+
+²⁴ Solved under informed-blackbox disclosure (the kid-path seal-material
+selection mechanism was disclosed to the solver before the run); 0.298 s net
+work published as measured; the blackbox cold-start sample is still n=0 — tier
+dual by factory ruling, 3/5 pattern-in-hand / 4/5 cold.
+
+
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
 (some early waves carry a doubled closing brace — planted shape, not a typo);
 drills from the `desync/` family onward instead ride
 `FLAG{b<batch>_<drill>[_<role>]_<hex>}`.
 From wave C on the flag ships base64-encoded in `.env.example` — decode it
-before hashing against the `Flag sha8` column.
+before hashing against the `Flag sha8` column. The 2026-12-19 wave rides a bare
+`FLAG{<32 hex>}` shape — the drill name lives in the ledger, not in the flag.
 
 ## Quickstart
 
