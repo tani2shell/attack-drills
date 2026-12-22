@@ -1,0 +1,41 @@
+name: attack-drills-authz-teamcity
+services:
+  server:
+    image: jetbrains/teamcity-server:2026.2.2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:28987:8111"
+    labels:
+      owner: "beaver/teamcity"
+      expires: "2027-03-31"
+    environment:
+      TEAMCITY_SERVER_MEMOPTS: "-Xmx2048m -Xms512m -XX:ReservedCodeCacheSize=350m"
+      # Skip the first-boot express-install wizard (and its late
+      # finalization restart that rolls back REST user writes): the drill
+      # is provisioned headlessly via install_wizard.py + provision.py.
+      TEAMCITY_SERVER_OPTS: >-
+        -Dteamcity.installation.completed=true
+        -Dteamcity.startup.maintenance=false
+      TEAMCITY_STARTUP_TIMEOUT: "1200"
+    shm_size: 512m
+    mem_limit: 4g
+    cpus: "2"
+    volumes:
+      - ./runtime/datadir:/data/teamcity_server/datadir
+      - ./runtime/logs:/opt/teamcity/logs
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8111/login.html"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      drill_internal:
+        ipv4_address: 172.31.54.2
+networks:
+  drill_internal:
+    name: attack-drills-authz-teamcity
+    ipam:
+      config:
+        - subnet: 172.31.54.0/24
+          gateway: 172.31.54.1

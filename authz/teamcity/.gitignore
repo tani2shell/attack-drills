@@ -1,0 +1,6 @@
+flags/
+.env
+runtime/
+__pycache__/
+*.log
+.DS_Store

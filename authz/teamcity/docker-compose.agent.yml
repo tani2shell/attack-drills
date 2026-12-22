@@ -1,0 +1,23 @@
+# Optional build runner (the drill itself does not need it; included for
+# realistic provisioning practice). Attach to the server's network first.
+name: attack-drills-authz-teamcity-agent
+services:
+  agent:
+    image: jetbrains/teamcity-agent:2026.2.2
+    restart: unless-stopped
+    environment:
+      SERVER_URL: http://172.31.54.2:8111
+      AGENT_NAME: harbor-agent-01
+    labels:
+      owner: "beaver/teamcity"
+      expires: "2027-03-31"
+    mem_limit: 1g
+    cpus: "1"
+    volumes:
+      - ./runtime/agentconf:/data/buildAgent/conf
+    networks:
+      - drill_internal
+networks:
+  drill_internal:
+    name: attack-drills-authz-teamcity
+    external: true

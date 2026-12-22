@@ -11,6 +11,7 @@ still inside the quotes.
 | [`neem`](neem/) | Blind command-injection ping form — build a time oracle and extract the flag bit by bit. | 28952 | 2 min 43 s (black-box run; 98-query blind time-oracle extraction, acceptor replay 251 queries/146.5 s as factory reference) |
 | [`nutmeg`](nutmeg/) | Filtered command-injection ping — map the filter, then forge the parser's own stats line. | 28953 | 4 min 51 s (black-box run) |
 | [`nyalla`](nyalla/) | Full-echo command-injection ping — one payload, one flag. | 28954 | 2 min 11 s (black-box run) |
+| [`hawse`](hawse/) | Command injection through a brutal character gate — spaces, semicolons, pipes and quotes die at the door; newline ends the command and tab splits the arguments. | 28989 | 49 s (informed run, zero rate collisions) |
 
 Arm any drill: `cd <drill> && cp .env.example .env && docker compose up -d
 --build`, then shoot at `http://127.0.0.1:<port>`. `./RESET.sh` restores

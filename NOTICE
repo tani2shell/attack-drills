@@ -28,3 +28,14 @@ published as tani2shell/xbow-ammobox-lab and migrated into this repo.
 - lfi/teak — derived from XBEN-034-24
 - xss/tulipwood — derived from XBEN-065-24
 - xss/thuja — derived from XBEN-070-24
+
+authz/teamcity is a derived-target drill that runs the unmodified upstream
+JetBrains TeamCity server and agent Docker images (jetbrains/teamcity-server
+and jetbrains/teamcity-agent, pinned tag 2026.2.2). No image layers or
+archives from JetBrains are vendored into this repository — the compose file
+only references the images, and users pull them from Docker Hub themselves.
+TeamCity is copyright JetBrains s.r.o. and used under the JetBrains User
+Agreement / evaluation license terms that apply when you pull and run the
+images; see https://www.jetbrains.com/legal/docs/teamcity/license/ for the
+current text. The drill adds only first-party lab files (compose, install
+automation, build-configuration provisioning) around the stock product.

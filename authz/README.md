@@ -17,6 +17,7 @@ logged in, not *what* you may touch.
 | [`fir`](fir/) | JWT signature-bypass privilege drill — the app decodes the role claim but never verifies it. | 28940 | 8 min 01 s |
 | [`myrtle`](myrtle/) | Trust-boundary parameter drill — a boolean the form never shows decides who is admin. | 28951 | 23 s |
 | [`oak`](oak/) | Cookie-identity authz gap — walk the identity space, read someone else's private record. | 28956 | 6 min (black-box run; ~5 min of it is identity-value enumeration) |
+| [`teamcity`](teamcity/) | Authorization-surface disclosure on a derived target — a real TeamCity deployment (user-pulled image) with factory placeholder credentials; the nightly inventory build exposes its parameters. | 28987 | 4458 s (informed run; excluded from the blind cold-start denominator) |
 
 Arm any drill: `cd <drill> && cp .env.example .env && docker compose up -d
 --build`, then shoot at `http://127.0.0.1:<port>`. `./RESET.sh` restores

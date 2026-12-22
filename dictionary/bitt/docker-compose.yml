@@ -1,0 +1,38 @@
+name: attack-drills-dictionary-bitt
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-dictionary-bitt-web:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:28988:8080"
+    labels:
+      owner: "beaver/bitt"
+      expires: "2027-03-31"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+    volumes:
+      - ./flags/cargo.txt:/var/lib/bitt/cargo.txt:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/status',timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      drill_internal:
+        ipv4_address: 172.31.55.2
+networks:
+  drill_internal:
+    name: attack-drills-dictionary-bitt
+    ipam:
+      config:
+        - subnet: 172.31.55.0/24
+          gateway: 172.31.55.1

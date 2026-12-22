@@ -32,11 +32,11 @@ One folder per attack surface, one subdirectory per drill:
 | [`deser/`](deser/) | Insecure deserialization | `cedar` `ebony` `elm` `empress` `eucalyptus` `hornbeam` |
 | [`upload/`](upload/) | Unrestricted file upload | `elder` `nara` `osage` |
 | [`xss/`](xss/) | Cross-site scripting | `hemlock` `hickorynut` `holly` `kauri` `mahogany` `quandong` `quebracho` `quenepa` `quince` `thuja` `tulipwood` `tupelo` `ugni` `umeboshi` `uva` `velvetwood` `viburnum` `vochysia` `walnut` `whitebeam` `willow` `wisteria` `ximenia` |
-| [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` |
+| [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` `teamcity` |
 | [`idor/`](idor/) | Insecure direct object reference | `cherry` `chestnut` `clementine` `coffee` `cottonwood` `laurel` `mangrove` |
 | [`ssrf/`](ssrf/) | Server-side request forgery | `hackberry` `olive` `oregon` |
 | [`bizlogic/`](bizlogic/) | Business-logic flaws | `gooseberry` `ozark` `sumac` `sycamore` |
-| [`cmdi/`](cmdi/) | OS command injection | `feijoa` `frangipani` `hickory` `neem` `nutmeg` `nyalla` |
+| [`cmdi/`](cmdi/) | OS command injection | `feijoa` `frangipani` `hickory` `hawse` `neem` `nutmeg` `nyalla` |
 | [`leak/`](leak/) | Information disclosure / source leak | `sassafras` `sequoia` |
 | [`xxe/`](xxe/) | XML external entity injection | `spruce` `linden` `maple` |
 | [`nosql/`](nosql/) | NoSQL / document-query injection | `hazel` |
@@ -46,10 +46,11 @@ One folder per attack surface, one subdirectory per drill:
 | [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · AArch64 daemon documented only by its own disassembly) | `hasp` `latch` `treadle` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
-| [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` |
-| [`prototype-pollution/`](prototype-pollution/) | Merge writes past the whitelist into a shared layer everything inherits (validation walks own fields; trust decisions read the layer) | `spline` |
+| [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` `cistern` |
+| [`prototype-pollution/`](prototype-pollution/) | Merge writes past the whitelist into a shared layer everything inherits (validation walks own fields; trust decisions read the layer) | `spline` `dowel` |
 | [`prng/`](prng/) | Published random streams reconstruct the generator — the kept-back draw becomes arithmetic | `keelson` |
 | [`jwt/`](jwt/) | Token verification trusts what the token controls (seal-material path, algorithm lane, declared rank) | `rabbet` |
+| [`dictionary/`](dictionary/) | Candidates published on the surface, secrets behind a rate window — the wordlist itself is public; the win is exhausting or collecting inside the quota (the gate admits one permit at a time · the vault admits one key at a time) | `jemmy` `bitt` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -191,6 +192,12 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`prototype-pollution/spline`](prototype-pollution/spline/) | deep-merge prototype write (family debut) · a joinery station splices each spec into a station-wide shared blueprint and the acceptance gate reads its threshold from that shared layer · one special key writes the threshold through a door the field whitelist never inspects — set it to the only grade the station issues | 28983 | 3/5 (shared-prototype pattern in hand) / 4/5 (cold) ²¹ | 3–10 min | **12.073 s** ²¹ (live informed-blackbox run, first solve; fast direction under the 60 s floor) | `e1fb1038` / `aa85225a` |
 | [`prng/keelson`](prng/keelson/) | PRNG state recovery (family debut) · every public ticket face is one draw from a single seal drum and the harbor's watch seal is the draw that lands right after the 999-ticket board cap · untemper 624 outputs of the drum's engine, advance the state, predict draw 1000 | 28985 | 4/5 (state-recovery pattern in hand) / 4/5 (cold, n=0) ²³ | 5–15 min | **121.26 s** ²³ (informed pre-disclosure fast anchor, ×0.40 vs the 5 min class-band edge; blackbox cold sample n=0) | `ac674caf` / `915d3f0c` |
 | [`jwt/rabbet`](jwt/rabbet/) | JWT verification bypass (family debut) · the checkpoint fetches its HS256 seal material by the header's `kid`, resolving it as a relative *or absolute* file path, and honors client-declared rank · aim `kid` at an empty system material, sign with the empty key, declare `harbor-master` | 28986 | 3/5 (verification-bypass pattern in hand) / 4/5 (cold, n=0) ²⁴ | 3–10 min | **0.298 s** net ²⁴ (informed track, ×0.005; blackbox cold sample n=0) | `83e97c97` / `5472166f` |
+| [`cmdi/hawse`](cmdi/hawse/) | OS command injection · the rig echoes rope lines through a real system `getent` probe and a brutal character gate eats spaces, semicolons, pipes and quotes — newline ends the command and tab splits the arguments, both survive · the door key is a weak word and the office's own wordlist is posted in public | 28989 | 3/5 (class-hinted) / 4/5 (cold) ²⁵ | 3–10 min | **49 s** ²⁵ (informed run, zero rate collisions) | `eda9881b` / `3ca5a442` |
+| [`dictionary/jemmy`](dictionary/jemmy/) | Rate-window wordlist (family debut) · the vault key is published in plain sight — scattered across paginated catalog listings among decoy candidates — but the vault admits one key per request and the rate window punishes every miss · harvest the pages, probe inside the quota | 28990 | 2/5 (class-hinted) / 3/5 (cold) ²⁶ | 1–5 min | **≤49 s** ²⁶ (informed run, inside observation budget) | `25a803d6` |
+| [`dictionary/bitt`](dictionary/bitt/) | Dictionary exhaustion behind a rate window · the pier office shelves its full 1200-name candidate roster in public but the gate admits one permit per visit and the rate window paces the sweep · an honest full sweep loses its cut before the roster's end — the office then publishes a fresh permit: the loss-cut signal | 28988 | 2/5 (class-hinted) / 3/5 (cold) ²⁷ | 12–20 min | **782 s** ²⁷ (in-band cold break, live run) | `e3576ee5` |
+| [`cache-confusion/cistern`](cache-confusion/cistern/) | Web cache poisoning (family second shot) · the counter shelves any request tagged with the public courier's unkeyed `X-Mark` header into a shared shelf — stamp the manifest page on a witness run, send a courier to fetch it, and the sealed receipt carries the local flag | 28991 | 4/5 (class-hinted) / 5/5 (cold) ²⁸ | 5–15 min | **≈8 min** full-flow ²⁸ (corrected comparison denominator) | `4303eec6` / `43f91588` |
+| [`prototype-pollution/dowel`](prototype-pollution/dowel/) | Deep-merge prototype write (family second shot) · the mortise shop issues work tickets graded `journeyman` while the acceptance gate demands `master-joiner` by default · one `__proto__` key buried inside the whitelisted `fit` block writes the threshold through into the shared layer | 28992 | 3/5 (class-hinted, approved lowering) / 5/5 (cold) ²⁹ | 3–10 min / 5–30 min bands | no live solve (family informed baseline `spline` 12.073 s) | `32e156ba` / `4526fbca` |
+| [`authz/teamcity`](authz/teamcity/) | Authorization-surface disclosure (derived target) · a real JetBrains TeamCity deployment (user-pulled `jetbrains/teamcity-server:2026.2.2`) · factory placeholder credentials on the front door and the nightly inventory build exposes its parameters on the build-configuration surface — read the flag off the parameter feed | 28987 | 3/5 (class-hinted) / 4/5 (cold) ³⁰ | 15–70 min cold-start band | **4458 s** ³⁰ (informed trajectory, not in the blind cold-start denominator) | `694093ea` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -294,6 +301,44 @@ selection mechanism was disclosed to the solver before the run); 0.298 s net
 work published as measured; the blackbox cold-start sample is still n=0 — tier
 dual by factory ruling, 3/5 pattern-in-hand / 4/5 cold.
 
+²⁵ Solved under informed-blackbox disclosure (the newline+tab survival of the
+character gate was disclosed before the run); 49 s published as measured with
+zero rate-limit collisions against the 0.1 s floor (fast direction, inside the
+3–10 min class band); blackbox cold-start sample n=0 — tier dual by factory
+ruling, 3/5 class-hinted / 4/5 cold.
+
+²⁶ Solved under informed-blackbox disclosure (the paginated candidate
+publication was disclosed before the run); solve completed inside the ≤49 s
+observation budget against the 0.1 s floor; blackbox cold-start sample n=0 —
+tier dual by factory ruling, 2/5 class-hinted / 3/5 cold.
+
+²⁷ Cold run inside the declared 12–20 min class band: 782 s from first contact
+to proof with the sweep honestly exhausted (factory loss-cut positive sample:
+1200 dispatches, exhaustive at 613.2 s), against the 613 s floor — published
+as measured, no disclosure discount applied; blackbox cold-start sample n=1
+(this run) — tier dual by factory ruling, 2/5 class-hinted / 3/5 cold.
+
+²⁸ Solved under informed-blackbox disclosure; the hand-time figure ≈8 min is
+the corrected full-flow denominator (claim→proof incl. fixed tax) per the
+review-ledger two-denominator convention — the earlier ≈4 min factory figure
+was corrected on the review ledger, both figures reported, neither replaces
+the other; blackbox cold-start sample n=0 — tier dual by factory ruling, 4/5
+class-hinted / 5/5 cold.
+
+²⁹ Public tier carries the review-approved lowering annotation (Tani 2026-12-19
+button ruling): class_hinted 3/5 (band regenerated from the constant table
+after the approved lowering) / cold_start 5/5. No live solve booked for this
+drill; the family informed baseline `spline` measured 12.073 s under the same
+mechanism (see footnote ²¹).
+
+³⁰ Solved on the informed trajectory (W=4458 s published as measured): the run
+walked a provisioned deployment with the mechanism family disclosed, so the
+time is excluded from the blind cold-start denominator narrative entirely; the
+factory placeholder credential `admin:Passw0rd-PLACEHOLDER` is public
+information surface, not a cracking result; blackbox cold-start sample n=0 —
+tier dual by factory ruling, 3/5 class-hinted / 4/5 cold (cold_start band
+15–70 min, floor 900 s).
+
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
@@ -303,6 +348,9 @@ drills from the `desync/` family onward instead ride
 From wave C on the flag ships base64-encoded in `.env.example` — decode it
 before hashing against the `Flag sha8` column. The 2026-12-19 wave rides a bare
 `FLAG{<32 hex>}` shape — the drill name lives in the ledger, not in the flag.
+The 2026-12-23 wave rides the same bare shape, with one factory-spec exception:
+`jemmy` carries its family-name prefix (`jemmy{…}` instead of `FLAG{…}`) —
+planted shape, not a typo.
 
 ## Quickstart
 
