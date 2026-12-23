@@ -1,0 +1,45 @@
+# deser/tenon — attack-drills package (self-built drill:
+# FROM python:3.12-slim base image only, app rebuilt from source).
+name: attack-drills-deser-tenon
+
+services:
+  web:
+    build: .
+    image: attack-drills-deser-tenon-web:latest
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28997}:8080"
+    environment:
+      PYTHONUNBUFFERED: "1"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /app/state:size=8m,mode=1777
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      drill_internal:
+        ipv4_address: ${SUBNET_BASE:-172.31.64}.2
+    labels:
+      owner: "beaver/tenon"
+      type: "pentest-target"
+      series: "deser"
+    healthcheck:
+      test: ["CMD", "python3", "-c",
+        "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    volumes:
+      - ./flags/tenon_local.txt:/app/flags/tenon_local.txt:ro
+      - ./flags/tenon_proof.txt:/app/flags/tenon_proof.txt:ro
+
+networks:
+  drill_internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.64.0/24}
+          gateway: ${GATEWAY:-172.31.64.1}

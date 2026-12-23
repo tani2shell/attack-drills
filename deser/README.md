@@ -1,6 +1,6 @@
 # Deserialization drills
 
-Six drills where client-supplied structures are rebuilt by loaders that
+Seven drills where client-supplied structures are rebuilt by loaders that
 trust them: forged pickles, serialized PHP object cookies, a full-load
 YAML cookie, a phar metadata chain, and an object that runs an errand on
 its way back in.
@@ -13,6 +13,7 @@ its way back in.
 | [`empress`](empress/) | Deserialization practice drill - the session cookie is a serialized object, and you are free to rewrite it. | 28901 | 382 s |
 | [`eucalyptus`](eucalyptus/) | Deserialization practice drill - a phar metadata gadget chain bridges two services to reach the flag. | 28902 | 2852 s |
 | [`hornbeam`](hornbeam/) | Deserialization practice drill - the bookmark cookie is a serialized object, and the unpacker rebuilds whatever you hand it. | 28936 | 0.8 s |
+| [`tenon`](tenon/) | Deserialization practice drill (restricted-pickle subtype) — the accept book gates class refs but whitelisted records are instantiated with smuggled state, and the render-time seal station shell-runs the record's own stamp. | 28997 | 291 s / 255.8 s² |
 
 Arm: `cd <drill> && cp .env.example .env && docker compose up -d --build`,
 then `./RESET.sh` restores factory state.
@@ -27,3 +28,7 @@ against the `sha256` anchor printed in each `CHALLENGE.md`.
 ¹ imported shot — the vulnerable snippet is printed on the page and a
 decoy guards the flag; suite-level band 3–15 min, stopwatch value
 backfilling.
+
+² Twin-anchor convention: the declaration anchor and the functional anchor come from one
+informed run and are reported as a pair — see the root README calibration
+notes for the full wording.

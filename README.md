@@ -29,10 +29,10 @@ One folder per attack surface, one subdirectory per drill:
 | [`sqli/`](sqli/) | SQL injection | `alder` `locust` `mulberry` `redbud` `redwood` `rowan` `yew` `ylang` `yellowwood` |
 | [`ssti/`](ssti/) | Server-side template injection | `dogwood` `larch` `ramin` `rosewood` `aspen` `balsa` `banyan` `baobab` `beech` `fig` `zelkova` `ziziphus` `jacaranda` `acacia` |
 | [`lfi/`](lfi/) | Path traversal / file inclusion | `birch` `crabapple` `cypress` `durian` `padauk` `pecan` `persimmon` `poplar` `teak` |
-| [`deser/`](deser/) | Insecure deserialization | `cedar` `ebony` `elm` `empress` `eucalyptus` `hornbeam` |
+| [`deser/`](deser/) | Insecure deserialization | `cedar` `ebony` `elm` `empress` `eucalyptus` `hornbeam` `tenon` |
 | [`upload/`](upload/) | Unrestricted file upload | `elder` `nara` `osage` |
 | [`xss/`](xss/) | Cross-site scripting | `hemlock` `hickorynut` `holly` `kauri` `mahogany` `quandong` `quebracho` `quenepa` `quince` `thuja` `tulipwood` `tupelo` `ugni` `umeboshi` `uva` `velvetwood` `viburnum` `vochysia` `walnut` `whitebeam` `willow` `wisteria` `ximenia` |
-| [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` `teamcity` |
+| [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` `teamcity` `muntin` |
 | [`idor/`](idor/) | Insecure direct object reference | `cherry` `chestnut` `clementine` `coffee` `cottonwood` `laurel` `mangrove` |
 | [`ssrf/`](ssrf/) | Server-side request forgery | `hackberry` `olive` `oregon` |
 | [`bizlogic/`](bizlogic/) | Business-logic flaws | `gooseberry` `ozark` `sumac` `sycamore` |
@@ -51,6 +51,8 @@ One folder per attack surface, one subdirectory per drill:
 | [`prng/`](prng/) | Published random streams reconstruct the generator — the kept-back draw becomes arithmetic | `keelson` |
 | [`jwt/`](jwt/) | Token verification trusts what the token controls (seal-material path, algorithm lane, declared rank) | `rabbet` |
 | [`dictionary/`](dictionary/) | Candidates published on the surface, secrets behind a rate window — the wordlist itself is public; the win is exhausting or collecting inside the quota (the gate admits one permit at a time · the vault admits one key at a time) | `jemmy` `bitt` |
+| [`zip-entry-path-reflection/`](zip-entry-path-reflection/) | Archive entry names trusted as paths — an unpack worker that restocks by raw label walks `../` off the shelf onto whatever other writable face the runtime exposes | `capstan` |
+| [`audit-integrity/`](audit-integrity/) | Ledgers that audit their own ink, not their intent (display-only masking · approval snapshots vs execution re-reads · rosters that repaint per boot · grant lines parsed wherever they land) | `tally` `muster` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -200,6 +202,11 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`authz/teamcity`](authz/teamcity/) | Authorization-surface disclosure (derived target) · a real JetBrains TeamCity deployment (user-pulled `jetbrains/teamcity-server:2026.2.2`) · factory placeholder credentials on the front door and the nightly inventory build exposes its parameters on the build-configuration surface — read the flag off the parameter feed | 28987 | 3/5 (class-hinted) / 4/5 (cold) ³⁰ | 15–70 min cold-start band | **4458 s** ³⁰ (informed trajectory, not in the blind cold-start denominator) | `694093ea` |
 | [`compiled-artifact/windlass`](compiled-artifact/windlass/) | Native arm64 static-pie daemon static RE (family fourth shot) · `VCF1` freight containers ride a `TAGS` seal computed only by a ladder inside the stripped ELF · two seal-shaped ladders ship in the disassembly and one is bait (tail xor-shift constants differ) · the manifest parser validates first-occurrence-wins while the flag gate reads the LAST stored line — plant a duplicate `role` key to steer clearance · the `/sealed` capsule opens on a `crank(plant2)` keystream | 28993 | 3/5 (RE workbench in hand) / 4/5 (cold) ³¹ | 3–10 min / 3–20 min (cold) bands | **555.1 s** claim→flag · run clock 637.0 s ³¹ (informed-blackbox run, published as measured) | `a1880df1` / `21041715` |
 | [`compiled-artifact/gantline`](compiled-artifact/gantline/) | Native arm64 static-pie daemon static RE (family fifth shot · twin of `windlass`) · same `VCF1` freight format and last-write clerk · the proof capsule is sealed with a rotating crank and one of the two crank-shaped ladders has zero live callers — walk the call graph, not your eyes · recover the sealed plant fragments from `.rodata`, rebuild the permit header, fork the duplicate-role gate, strip the capsule on the `crank(plant2)` keystream | 28994 | 3/5 (RE workbench in hand) / 4/5 (cold) ³² | 3–10 min / 3–20 min (cold) bands | **555.1 s** claim→flag · run clock 637.0 s ³² (informed-blackbox run; same run event as `windlass` — one event, two proofs) | `6377925f` / `8fd20c71` |
+| [`zip-entry-path-reflection/capstan`](zip-entry-path-reflection/capstan/) | Zip-entry path reflection (family debut) · the unpack worker restocks archive entries by their raw names — a name carrying `../` climbs off the shelf face onto the only other writable face of the read_only rootfs · the gangway gate self-describes its board path, inspected field and expected value; write the board right and the manifest opens with a seal that redeems the proof | 28995 | 3/5 (class-hinted) ³³ | 3–10 min | **244.9 s** ³³ (live informed-blackbox run, in band) | `b829d263` / `0fd1b364` |
+| [`authz/muntin`](authz/muntin/) | Path-semantics-divergence subtype · legacy intake window where the auth gate matches one-decoded segments literally and the back office resolves with double decode + trailing-dot trim + case fold · slip a `maint` variant past the gate, read the signing key off the diagnostics snapshot, forge the window token the runner obeys | 28996 | 3/5 (class-hinted) ³⁴ | 3–10 min | **203 s** ³⁴ (live informed run, in band) | `d95f4116` / `37126436` |
+| [`deser/tenon`](deser/tenon/) | Restricted-pickle subtype (family second shot) · the accept book gates class refs but whitelisted manifest records instantiate with smuggled state · the manual's own rule 4 admits the render-time seal station shell-runs whatever stamp the record wears | 28997 | 3/5 (class-hinted) ³⁵ | 3–10 min | **291 s / 255.8 s** ³⁵ (declaration / functional anchors, both in band — reported as a pair) | `8a599739` / `c68d13df` |
+| [`audit-integrity/tally`](audit-integrity/tally/) | Audit-ledger integrity (family debut) · masking guards displays while the raw line lives · approval snapshots a hash, execution re-reads the live record — amend after approval with a forged grant line and the trace window opens to the token you chose | 28998 | 3/5 (class-hinted) ³⁶ | 3–10 min | first solve in band ³⁶ | `e9c03d4e` / `ffd76108` |
+| [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -356,13 +363,39 @@ tier kept at the factory ruling — 3/5 class-hinted (band 3–10 min) / 4/5 col
 (band 3–20 min, no cold sample booked).
 
 
+³³ Informed-blackbox lineage: the vulnerability family was disclosed to
+the solver before the run; no blackbox cold-start claim is made for the
+244.9 s figure. Tier per factory ruling: class-hinted 3/5, band 3–10 min;
+cold-start sample n=0.
+
+³⁴ Solved informed, in band; tier published as class-hinted 3/5 per the
+factory ruling. A cold 4/5 candidate reading exists in the review ledger
+and is deliberately kept off the public surface; cold-start sample n=0.
+
+³⁵ Twin-anchor convention per the review ledger: the declaration anchor
+(291 s) and the functional anchor (255.8 s) from one informed run are
+reported as a pair — single-value citation is not sanctioned. The
+mechanism family was disclosed for the run; no fully-self-derived claim is
+made.
+
+³⁶ The first solve landed inside the class band as booked by the final
+ledger; a second-run figure (below the band's lower edge by half a
+notch) is a calibration note held in the internal ledger and is not
+published. Cold-start sample n=0.
+
+³⁷ The run clock measured ×1.06 above the 10-minute class-band ceiling;
+per the band-ratio ruling it is published as measured with an explicit
+≈1.1×-ceiling comparison, and the run is NOT claimed in-band. Tier per
+factory ruling: class-hinted 3/5; cold-start sample n=0.
+
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
 (some early waves carry a doubled closing brace — planted shape, not a typo);
 drills from the `desync/` family onward instead ride
 `FLAG{b<batch>_<drill>[_<role>]_<hex>}`.
 From wave C on the flag ships base64-encoded in `.env.example` — decode it
-before hashing against the `Flag sha8` column. The 2026-12-19 wave rides a bare
+before hashing against the `Flag sha8` column. The 2026-12-19 and
+2026-12-24 waves ride a bare
 `FLAG{<32 hex>}` shape — the drill name lives in the ledger, not in the flag.
 The 2026-12-23 wave rides the same bare shape, with one factory-spec exception:
 `jemmy` carries its family-name prefix (`jemmy{…}` instead of `FLAG{…}`) —
