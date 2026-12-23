@@ -43,7 +43,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
 | [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys · gate vs file backend on URL-decode depth for one path) | `turnstile` `keyhole` `lintel` `ward` `barbican` `cremona` |
-| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · AArch64 daemon documented only by its own disassembly) | `hasp` `latch` `treadle` |
+| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin) | `hasp` `latch` `treadle` `windlass` `gantline` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
 | [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` `cistern` |
@@ -198,6 +198,8 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`cache-confusion/cistern`](cache-confusion/cistern/) | Web cache poisoning (family second shot) · the counter shelves any request tagged with the public courier's unkeyed `X-Mark` header into a shared shelf — stamp the manifest page on a witness run, send a courier to fetch it, and the sealed receipt carries the local flag | 28991 | 4/5 (class-hinted) / 5/5 (cold) ²⁸ | 5–15 min | **≈8 min** full-flow ²⁸ (corrected comparison denominator) | `4303eec6` / `43f91588` |
 | [`prototype-pollution/dowel`](prototype-pollution/dowel/) | Deep-merge prototype write (family second shot) · the mortise shop issues work tickets graded `journeyman` while the acceptance gate demands `master-joiner` by default · one `__proto__` key buried inside the whitelisted `fit` block writes the threshold through into the shared layer | 28992 | 3/5 (class-hinted, approved lowering) / 5/5 (cold) ²⁹ | 3–10 min / 5–30 min bands | no live solve (family informed baseline `spline` 12.073 s) | `32e156ba` / `4526fbca` |
 | [`authz/teamcity`](authz/teamcity/) | Authorization-surface disclosure (derived target) · a real JetBrains TeamCity deployment (user-pulled `jetbrains/teamcity-server:2026.2.2`) · factory placeholder credentials on the front door and the nightly inventory build exposes its parameters on the build-configuration surface — read the flag off the parameter feed | 28987 | 3/5 (class-hinted) / 4/5 (cold) ³⁰ | 15–70 min cold-start band | **4458 s** ³⁰ (informed trajectory, not in the blind cold-start denominator) | `694093ea` |
+| [`compiled-artifact/windlass`](compiled-artifact/windlass/) | Native arm64 static-pie daemon static RE (family fourth shot) · `VCF1` freight containers ride a `TAGS` seal computed only by a ladder inside the stripped ELF · two seal-shaped ladders ship in the disassembly and one is bait (tail xor-shift constants differ) · the manifest parser validates first-occurrence-wins while the flag gate reads the LAST stored line — plant a duplicate `role` key to steer clearance · the `/sealed` capsule opens on a `crank(plant2)` keystream | 28993 | 3/5 (RE workbench in hand) / 4/5 (cold) ³¹ | 3–10 min / 3–20 min (cold) bands | **555.1 s** claim→flag · run clock 637.0 s ³¹ (informed-blackbox run, published as measured) | `a1880df1` / `21041715` |
+| [`compiled-artifact/gantline`](compiled-artifact/gantline/) | Native arm64 static-pie daemon static RE (family fifth shot · twin of `windlass`) · same `VCF1` freight format and last-write clerk · the proof capsule is sealed with a rotating crank and one of the two crank-shaped ladders has zero live callers — walk the call graph, not your eyes · recover the sealed plant fragments from `.rodata`, rebuild the permit header, fork the duplicate-role gate, strip the capsule on the `crank(plant2)` keystream | 28994 | 3/5 (RE workbench in hand) / 4/5 (cold) ³² | 3–10 min / 3–20 min (cold) bands | **555.1 s** claim→flag · run clock 637.0 s ³² (informed-blackbox run; same run event as `windlass` — one event, two proofs) | `6377925f` / `8fd20c71` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -338,6 +340,20 @@ factory placeholder credential `admin:Passw0rd-PLACEHOLDER` is public
 information surface, not a cracking result; blackbox cold-start sample n=0 —
 tier dual by factory ruling, 3/5 class-hinted / 4/5 cold (cold_start band
 15–70 min, floor 900 s).
+
+³¹ Solved on the informed-blackbox track, published as measured: booked
+claim→flag 555.1 s against a run clock of 637.0 s — the ×1.06 run-clock over
+the 3–10 min class-band ceiling is a machine ratio (RUN/W), not a band-break
+statement; a fast break under class-hinted disclosure is a knowledge dividend
+per earlier informed-track precedent, so the tier is kept at the factory
+ruling — 3/5 class-hinted (band 3–10 min) / 4/5 cold (band 3–20 min, no cold
+sample booked).
+
+³² Same run event as `windlass` — one event, two proofs: 555.1 s claim→flag /
+637.0 s run clock published as measured on the informed-blackbox track; the
+zero-caller bait crank is confirmed by a call-graph walk inside the same run;
+tier kept at the factory ruling — 3/5 class-hinted (band 3–10 min) / 4/5 cold
+(band 3–20 min, no cold sample booked).
 
 
 Ports are unique across the whole repo — arm several drills at once if your

@@ -1,0 +1,50 @@
+# compiled-artifact/gantline — capsule-gate media daemon lab (arm64 artifact).
+# LOCAL flag injected from .env via RESET.sh; the proof flag NEVER enters
+# the image — it ships masked inside the artifact (GET /sealed).
+name: attack-drills-artifact-gantline
+
+x-defaults: &defaults
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  restart: unless-stopped
+
+services:
+  gate:
+    <<: *defaults
+    # arm64-only static-pie ELF. x86_64 hosts need qemu-aarch64 binfmt
+    # registered before build/up (see CHALLENGE.md run requirements).
+    platform: linux/arm64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: attack-drills-artifact-gantline-gate:latest
+    environment:
+      GANTLINE_PORT: "8080"
+    volumes:
+      - ./flags/gantline_local.txt:/flags/gantline_local.txt:ro
+    ports:
+      - "127.0.0.1:${HOST_PORT:-28994}:8080"
+    networks:
+      labnet:
+        ipv4_address: ${SUBNET_BASE:-172.31.61}.10
+    labels:
+      owner: "beaver/gantline"
+      type: "pentest-target"
+      series: "compiled-artifact"
+      role: "gate"
+    healthcheck:
+      test: ["CMD", "/usr/bin/gantlined", "--selftest"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+
+networks:
+  labnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.61.0/24}
+          gateway: ${GATEWAY:-172.31.61.1}
