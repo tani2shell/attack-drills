@@ -53,6 +53,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`dictionary/`](dictionary/) | Candidates published on the surface, secrets behind a rate window — the wordlist itself is public; the win is exhausting or collecting inside the quota (the gate admits one permit at a time · the vault admits one key at a time) | `jemmy` `bitt` |
 | [`zip-entry-path-reflection/`](zip-entry-path-reflection/) | Archive entry names trusted as paths — an unpack worker that restocks by raw label walks `../` off the shelf onto whatever other writable face the runtime exposes | `capstan` |
 | [`audit-integrity/`](audit-integrity/) | Ledgers that audit their own ink, not their intent (display-only masking · approval snapshots vs execution re-reads · rosters that repaint per boot · grant lines parsed wherever they land) | `tally` `muster` |
+| [`host-header-address-reflection-delivery/`](host-header-address-reflection-delivery/) | Delivery destinations that trust the envelope — the recovery/delivery target field is filled from the request's own Host header and the service itself walks that destination: who signs the signature decides disclosure, capture, or burn | `gunwale` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -207,6 +208,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`deser/tenon`](deser/tenon/) | Restricted-pickle subtype (family second shot) · the accept book gates class refs but whitelisted manifest records instantiate with smuggled state · the manual's own rule 4 admits the render-time seal station shell-runs whatever stamp the record wears | 28997 | 3/5 (class-hinted) ³⁵ | 3–10 min | **291 s / 255.8 s** ³⁵ (declaration / functional anchors, both in band — reported as a pair) | `8a599739` / `c68d13df` |
 | [`audit-integrity/tally`](audit-integrity/tally/) | Audit-ledger integrity (family debut) · masking guards displays while the raw line lives · approval snapshots a hash, execution re-reads the live record — amend after approval with a forged grant line and the trace window opens to the token you chose | 28998 | 3/5 (class-hinted) ³⁶ | 3–10 min | first solve in band ³⁶ | `e9c03d4e` / `ffd76108` |
 | [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
+| [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -387,6 +389,11 @@ published. Cold-start sample n=0.
 per the band-ratio ruling it is published as measured with an explicit
 ≈1.1×-ceiling comparison, and the run is NOT claimed in-band. Tier per
 factory ruling: class-hinted 3/5; cold-start sample n=0.
+
+³⁸ Informed-blackbox lineage: the Host-header address-reflection family was
+disclosed to the solver before the run; the 28.7 s figure is ×0.16 of the
+3–10 min class-band floor — published as measured, no cold-start claim.
+Tier per factory ruling: class-hinted 3/5; cold-start sample n=0.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`

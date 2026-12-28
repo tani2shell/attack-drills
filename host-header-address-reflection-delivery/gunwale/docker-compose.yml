@@ -1,0 +1,39 @@
+# gunwale — single drill of the host-header-address-reflection-delivery
+# family. Face: one HTTP port on loopback. Flags arrive via RESET.sh
+# (base64 in .env -> flags/*.txt, bind-mounted read-only).
+name: attack-drills-host-header-address-reflection-delivery-gunwale
+services:
+  gunwale:
+    build: .
+    ports:
+      - "127.0.0.1:${HOST_PORT:-29000}:8080"
+    tmpfs:
+      - /tmp
+    networks:
+      drill_internal:
+        ipv4_address: ${SUBNET_BASE:-172.31.67}.2
+    environment:
+      GUNWALE_PORT: "8080"
+    volumes:
+      - ./flags/gunwale_local.txt:/app/flags/gunwale_local.txt:ro
+      - ./flags/gunwale_proof.txt:/app/flags/gunwale_proof.txt:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    labels:
+      component: gunwale
+      owner: beaver
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/', timeout=2)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+networks:
+  drill_internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.67.0/24}
+          gateway: ${GATEWAY:-172.31.67.1}
