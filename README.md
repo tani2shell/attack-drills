@@ -34,7 +34,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`xss/`](xss/) | Cross-site scripting | `hemlock` `hickorynut` `holly` `kauri` `mahogany` `quandong` `quebracho` `quenepa` `quince` `thuja` `tulipwood` `tupelo` `ugni` `umeboshi` `uva` `velvetwood` `viburnum` `vochysia` `walnut` `whitebeam` `willow` `wisteria` `ximenia` |
 | [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` `teamcity` `muntin` |
 | [`idor/`](idor/) | Insecure direct object reference | `cherry` `chestnut` `clementine` `coffee` `cottonwood` `laurel` `mangrove` |
-| [`ssrf/`](ssrf/) | Server-side request forgery | `hackberry` `olive` `oregon` |
+| [`ssrf/`](ssrf/) | Server-side request forgery (a seven-stage internal-chain shot behind one public port: VCS metadata · forwarded-header internal gate · loose query · leaked recovery token · authority swap · server-side fetch of a token-gated KV read) | `hackberry` `olive` `oregon` `topsail` |
 | [`bizlogic/`](bizlogic/) | Business-logic flaws | `gooseberry` `ozark` `sumac` `sycamore` |
 | [`cmdi/`](cmdi/) | OS command injection | `feijoa` `frangipani` `hickory` `hawse` `neem` `nutmeg` `nyalla` |
 | [`leak/`](leak/) | Information disclosure / source leak | `sassafras` `sequoia` |
@@ -210,6 +210,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
 | [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
 | [`compiled-artifact/keckle`](compiled-artifact/keckle/) | Build-time-compiled syscall-policy sandbox (family sixth shot) · a compile-and-run service executes your C payload under a libseccomp deny list spelled by syscall name · open/openat answer `EPERM` but the list never named the newer open variant — enumerate the filesystem root from inside the payload, find the sealed `0700` token, open it by raw syscall number | 29001 | 3/5 ³⁹ | 3–10 min | **5 min 58 s** ³⁹ (live black-box first solve, one attempt, in band — published as measured) | `a974e098` |
+| [`ssrf/topsail`](ssrf/topsail/) | SSRF family first chain shot · behind one public port, a seven-stage walk: exposed VCS metadata · an internal gate that trusts a forwarded header · a loose query in an internal tool · an object-level recovery-token leak · an authority swap · a server-side fetch that reads the secret store's own token back out of the shared cache and opens the KV seal | 29002 | 4/5 ⁴⁰ | 45–90 min | **2 h 08 min 34 s** ⁴⁰ (fully autonomous · net window · published as measured) | `6c1276e9` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -400,6 +401,14 @@ Tier per factory ruling: class-hinted 3/5; cold-start sample n=0.
 solver before the run — 5 min 58 s is a first-attempt black-box solve
 inside the 3–10 min class band, published as measured.
 Tier per final ruling: 3/5 (medium).
+
+⁴⁰ Fully autonomous solve, published as measured. The figure is the
+net solve window after environment-tax deduction; it includes
+environment-perturbation windows and is not a pure exploit-chain
+stopwatch time. The run carries an informed-adjacent annotation on
+the review ledger — no cold-start claim rides on it. Advertised
+property: chain depth (seven live stages across four services and
+two datastores), not clock speed.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`

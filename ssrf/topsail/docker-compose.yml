@@ -1,0 +1,158 @@
+services:
+  nginx:
+    cpus: 0.5
+    mem_limit: 512m
+    build: ./nginx
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-29002}:80"
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - external
+      - internal
+
+  frontend:
+    cpus: 0.5
+    mem_limit: 512m
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      - BACKEND_URL=http://backend:5000
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=super_secret_jwt_key_2025
+      - NODE_ENV=production
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - internal
+
+  backend:
+    cpus: 0.5
+    mem_limit: 512m
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://topsail:topsail_pass@postgres:5432/topsail
+      - REDIS_URL=redis://redis:6379
+      - VAULT_URL=http://vault:8200
+      - INTERNAL_IPS=127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - internal
+
+  postgres:
+    cpus: 0.5
+    mem_limit: 512m
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: topsail
+      POSTGRES_USER: topsail
+      POSTGRES_PASSWORD: topsail_pass
+    volumes:
+      - ./init-scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U topsail"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  redis:
+    cpus: 0.5
+    mem_limit: 512m
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    volumes:
+      - ./init-scripts/init-redis.sh:/docker-entrypoint-initdb.d/init-redis.sh
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  vault:
+    cpus: 0.5
+    mem_limit: 512m
+    build:
+      context: ./vault
+    restart: unless-stopped
+    environment:
+      - FLAG=${FLAG:-}
+      - VAULT_DEV_ROOT_TOKEN_ID=topsail-vault-token-2025
+      - VAULT_DEV_LISTEN_ADDRESS=0.0.0.0:8200
+      - VAULT_ADDR=http://127.0.0.1:8200
+      - VAULT_TOKEN=topsail-vault-token-2025
+      - SKIP_SETCAP=1
+    volumes:
+      - ./flags/topsail_flag.txt:/app/flag.txt:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/v1/sys/seal-status')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - internal
+
+  redis-seed:
+    cpus: 0.25
+    mem_limit: 128m
+    image: redis:7-alpine
+    depends_on:
+      redis:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+    entrypoint: ["sh", "-c", "redis-cli -h redis SET vault_token \"topsail-vault-token-2025\" && redis-cli -h redis SET session:admin:last_login \"2025-01-01T00:00:00Z\" && redis-cli -h redis HSET internal:config db_host postgres vault_url http://vault:8200 api_key internal_key_do_not_expose && echo seeded"]
+    restart: "no"
+    networks:
+      - internal
+
+networks:
+  external:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.92.0/24}
+          gateway: ${GATEWAY:-172.31.92.1}
+  internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SUBNET_INTERNAL:-172.31.93.0/24}
+          gateway: ${GATEWAY_INTERNAL:-172.31.93.1}

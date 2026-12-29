@@ -1,0 +1,11 @@
+flags/
+logs/
+.env
+.env.example
+.gitignore
+.dockerignore
+CHALLENGE.md
+DIFFICULTY.md
+README.md
+RESET.sh
+SANITIZE-CHECK.md
