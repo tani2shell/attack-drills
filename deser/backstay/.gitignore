@@ -1,0 +1,4 @@
+.env
+flags/
+*.log
+SOLUTION.md

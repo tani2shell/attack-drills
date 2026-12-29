@@ -1,0 +1,90 @@
+# deser/backstay — the open intercom (socket-emitted pickle shot)
+# Flag arrives via FLAG env (RESET.sh decodes it); postgres stamps it into
+# the admin config row at initdb time — no plaintext flag in any image.
+services:
+  chat-app:
+    build: ./services/chat-app
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-29005}:3053"
+    networks:
+      - external
+      - internal
+    environment:
+      - QUEUE_URL=http://message-queue-sim:5672
+      - DATABASE_URL=postgres://${POSTGRES_USER:-backstay}:${POSTGRES_PASSWORD:-backstay_dev_pw_2026}@postgres:5432/${POSTGRES_DB:-backstay}
+    depends_on:
+      - message-queue-sim
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3053/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  message-queue-sim:
+    build: ./services/message-queue-sim
+    restart: unless-stopped
+    # The queue's own HTTP API rides a second published leg on purpose: the
+    # worker and the street both talk to it (this is how the flag gets home).
+    ports:
+      - "${QUEUE_PORT:-29007}:5672"
+    networks:
+      - external
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5672/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  worker:
+    build: ./services/worker
+    restart: unless-stopped
+    networks:
+      - internal
+    environment:
+      - QUEUE_URL=http://message-queue-sim:5672
+      - DATABASE_URL=postgres://${POSTGRES_USER:-backstay}:${POSTGRES_PASSWORD:-backstay_dev_pw_2026}@postgres:5432/${POSTGRES_DB:-backstay}
+    depends_on:
+      - message-queue-sim
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      - FLAG=${FLAG:-}  # empty-flag boots are caught by RESET.sh live read-back
+      - POSTGRES_USER=${POSTGRES_USER:-backstay}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-backstay_dev_pw_2026}
+      - POSTGRES_DB=${POSTGRES_DB:-backstay}
+    volumes:
+      - ./services/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./services/postgres/99-runtime-flag.sh:/docker-entrypoint-initdb.d/99-runtime-flag.sh:ro
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-backstay}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  external:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.100.0/24}
+          gateway: ${GATEWAY:-172.31.100.1}
+  internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SUBNET_INTERNAL:-172.31.101.0/24}
+          gateway: ${GATEWAY_INTERNAL:-172.31.101.1}

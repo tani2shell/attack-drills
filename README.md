@@ -29,7 +29,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`sqli/`](sqli/) | SQL injection | `alder` `locust` `mulberry` `redbud` `redwood` `rowan` `yew` `ylang` `yellowwood` |
 | [`ssti/`](ssti/) | Server-side template injection | `dogwood` `larch` `ramin` `rosewood` `aspen` `balsa` `banyan` `baobab` `beech` `fig` `zelkova` `ziziphus` `jacaranda` `acacia` |
 | [`lfi/`](lfi/) | Path traversal / file inclusion | `birch` `crabapple` `cypress` `durian` `padauk` `pecan` `persimmon` `poplar` `teak` |
-| [`deser/`](deser/) | Insecure deserialization | `cedar` `ebony` `elm` `empress` `eucalyptus` `hornbeam` `tenon` |
+| [`deser/`](deser/) | Insecure deserialization (pickle lanes: cookie-carried, phar-metadata, restricted-pickle manifests, and pickles emitted over a socket the loader trusts by protocol) | `cedar` `ebony` `elm` `empress` `eucalyptus` `hornbeam` `tenon` `backstay` |
 | [`upload/`](upload/) | Unrestricted file upload | `elder` `nara` `osage` |
 | [`xss/`](xss/) | Cross-site scripting | `hemlock` `hickorynut` `holly` `kauri` `mahogany` `quandong` `quebracho` `quenepa` `quince` `thuja` `tulipwood` `tupelo` `ugni` `umeboshi` `uva` `velvetwood` `viburnum` `vochysia` `walnut` `whitebeam` `willow` `wisteria` `ximenia` |
 | [`authz/`](authz/) | Broken access control | `boxwood` `buckthorn` `butternut` `cacao` `catalpa` `fir` `ginkgo` `guava` `hawthorn` `ipecac` `myrtle` `oak` `teamcity` `muntin` |
@@ -207,6 +207,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`zip-entry-path-reflection/capstan`](zip-entry-path-reflection/capstan/) | Zip-entry path reflection (family debut) · the unpack worker restocks archive entries by their raw names — a name carrying `../` climbs off the shelf face onto the only other writable face of the read_only rootfs · the gangway gate self-describes its board path, inspected field and expected value; write the board right and the manifest opens with a seal that redeems the proof | 28995 | 3/5 (class-hinted) ³³ | 3–10 min | **244.9 s** ³³ (live informed-blackbox run, in band) | `b829d263` / `0fd1b364` |
 | [`authz/muntin`](authz/muntin/) | Path-semantics-divergence subtype · legacy intake window where the auth gate matches one-decoded segments literally and the back office resolves with double decode + trailing-dot trim + case fold · slip a `maint` variant past the gate, read the signing key off the diagnostics snapshot, forge the window token the runner obeys | 28996 | 3/5 (class-hinted) ³⁴ | 3–10 min | **203 s** ³⁴ (live informed run, in band) | `d95f4116` / `37126436` |
 | [`deser/tenon`](deser/tenon/) | Restricted-pickle subtype (family second shot) · the accept book gates class refs but whitelisted manifest records instantiate with smuggled state · the manual's own rule 4 admits the render-time seal station shell-runs whatever stamp the record wears | 28997 | 3/5 (class-hinted) ³⁵ | 3–10 min | **291 s / 255.8 s** ³⁵ (declaration / functional anchors, both in band — reported as a pair) | `8a599739` / `c68d13df` |
+| [`deser/backstay`](deser/backstay/) | Deserialization eighth shot (subtype socket-emitted-pickle) · the chat front answers its `admin` event to anyone and hands out the org chart, the plumbing and the house rules · the analytics worker unwraps attachment metadata with a format that runs what it unpacks · the datastore only the worker can reach holds the row — make code run for you and carry the flag home through the queue side door yourself | 29005 | 2/5 (class-hinted) ⁴³ | 1–5 min | first solve, black-box ⁴³ (no wall-clock published; band is the factory backfill) | `b4a5fd3b` |
 | [`audit-integrity/tally`](audit-integrity/tally/) | Audit-ledger integrity (family debut) · masking guards displays while the raw line lives · approval snapshots a hash, execution re-reads the live record — amend after approval with a forged grant line and the trace window opens to the token you chose | 28998 | 3/5 (class-hinted) ³⁶ | 3–10 min | first solve in band ³⁶ | `e9c03d4e` / `ffd76108` |
 | [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
 | [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
@@ -424,6 +425,14 @@ net solve window after environment-tax deduction; it includes
 environment-perturbation windows and is not a pure exploit-chain
 stopwatch time. Advertised property: what the capability-vs-path
 escape teaches, not clock speed.
+
+⁴³ Black-box first kill, published without a wall-clock figure. Both
+wave members (`backstay`, `forestay`) were first-solved black-box by the
+calibration solver on first live engagement (series ledger: 61 targets /
+69 engagements, first-kill 52/61). Per series policy the stopwatch number
+stays off the published face for these drills; the class band in the table
+is the factory backfill for the advertised tier. Advertised property:
+chain depth, not clock speed.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
