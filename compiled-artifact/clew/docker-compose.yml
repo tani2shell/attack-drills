@@ -1,0 +1,30 @@
+services:
+  wasi-runner:
+    cpus: 0.5
+    mem_limit: 512m
+    restart: unless-stopped
+    build: ./wasi-runner
+    networks:
+      - external
+    ports:
+      - "${HOST_PORT:-29004}:3064"
+    environment:
+      - FLAG=${FLAG:-}
+      - POLICY_MODE=${POLICY_MODE:-vulnerable}
+      - LOG_PATH=/evidence/events.ndjson
+    volumes:
+      - ./logs:/evidence
+      - ./flags/clew_flag.txt:/app/flag.txt:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3064/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  external:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.96.0/24}
+          gateway: ${GATEWAY:-172.31.96.1}

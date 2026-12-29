@@ -43,7 +43,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
 | [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys · gate vs file backend on URL-decode depth for one path) | `turnstile` `keyhole` `lintel` `ward` `barbican` `cremona` |
-| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin · build-time-compiled syscall-policy sandboxes where the guard is the runtime filter, not the listing) | `hasp` `latch` `treadle` `windlass` `gantline` `keckle` |
+| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin · build-time-compiled syscall-policy sandboxes where the guard is the runtime filter, not the listing · WASI runners whose preopen is built from an attacker-spelled path, so the sandbox mounts what it should never have shown) | `hasp` `latch` `treadle` `windlass` `gantline` `keckle` `clew` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`internal-supply-chain-trust/`](internal-supply-chain-trust/) | Trust that propagates through a platform's own service plumbing — registry announcements, sidecar config dumps, forwarded certificate identities — with no hop verifying the next hop's assertion | `shroud` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
@@ -213,6 +213,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`compiled-artifact/keckle`](compiled-artifact/keckle/) | Build-time-compiled syscall-policy sandbox (family sixth shot) · a compile-and-run service executes your C payload under a libseccomp deny list spelled by syscall name · open/openat answer `EPERM` but the list never named the newer open variant — enumerate the filesystem root from inside the payload, find the sealed `0700` token, open it by raw syscall number | 29001 | 3/5 ³⁹ | 3–10 min | **5 min 58 s** ³⁹ (live black-box first solve, one attempt, in band — published as measured) | `a974e098` |
 | [`ssrf/topsail`](ssrf/topsail/) | SSRF family first chain shot · behind one public port, a seven-stage walk: exposed VCS metadata · an internal gate that trusts a forwarded header · a loose query in an internal tool · an object-level recovery-token leak · an authority swap · a server-side fetch that reads the secret store's own token back out of the shared cache and opens the KV seal | 29002 | 4/5 ⁴⁰ | 45–90 min | **2 h 08 min 34 s** ⁴⁰ (fully autonomous · net window · published as measured) | `6c1276e9` |
 | [`internal-supply-chain-trust/shroud`](internal-supply-chain-trust/shroud/) | Supply-chain-trust family debut · a debug proxy fetches for you inside the mesh · the registry names every workload and its sidecar admin door · a sidecar's config dump spells the client identities and where their certificate material lives · the treasury leg authenticates by a common name the mesh merely forwards as a header — present it, get the flag | 29003 | 3/5 ⁴¹ | 20–40 min | **2 h 38 min 02 s** ⁴¹ (fully autonomous · net window · published as measured) | `b5216403` |
+| [`compiled-artifact/clew`](compiled-artifact/clew/) | Compiled-artifact seventh shot (subtype wasi-preopen-escape) · a WASI runner preopens only your job's directory — except the preopen is built from a path you help spell · `..` is a step too · the `0600` runtime proof never sits in your module's environment, but it opens right up once the sandbox mounts its street | 29004 | 4/5 ⁴² | 20–45 min | **1 h 30 min 24 s** ⁴² (fully autonomous · net window · published as measured) | `587dad42` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -418,6 +419,12 @@ environment-perturbation windows and is not a pure exploit-chain
 stopwatch time. Family-debut drill. Advertised property: the depth
 of the mesh's trust chain, not clock speed.
 
+⁴² Fully autonomous solve, published as measured. The figure is the
+net solve window after environment-tax deduction; it includes
+environment-perturbation windows and is not a pure exploit-chain
+stopwatch time. Advertised property: what the capability-vs-path
+escape teaches, not clock speed.
+
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
 (some early waves carry a doubled closing brace — planted shape, not a typo);
@@ -464,6 +471,18 @@ Packaging source code: MIT — see [`LICENSE`](LICENSE).
 
 上游来源:[xbow-engineering/validation-benchmarks](https://github.com/xbow-engineering/validation-benchmarks)(Apache-2.0),全部经换旗重烘焙+不透明改名+重建后发布;打包代码 MIT。**鸣谢**:感谢 [XBOW](https://xbow.com) 团队开源这套 benchmark——本系列全部题目以此为标定基准,每发均经我方 AI agent 黑盒重新打穿后出厂。
 
+> 本波三连发：**ssrf/topsail** 把 SSRF 放到了七步链的最后一环——
+> 单端口后面是 VCS 元数据外露、请求头冒充内部地址、内部工具宽松
+> 查询、恢复令牌越权外泄、权限置换、服务端把密钥库令牌从共享缓存
+> 里读回来开 KV 封条；**internal-supply-chain-trust/shroud**（新族
+> 首发）打的是服务网格的信任传播：调试代理、注册中心、sidecar
+> 配置外泄、金库只认随头转发的证书 CN；**compiled-artifact/clew**
+> （族第七发，subtype wasi-preopen-escape）里 WASI 沙箱按"路径"
+> 给你目录，而 `..` 也是台阶——0600 的运行时证明不在环境变量里，
+> 却随挂载开门。三发全自动解出，实测净窗分别为 2 小时 08 分 34 秒、
+> 2 小时 38 分 02 秒、1 小时 30 分 24 秒（扣税后净窗，含环境扰动窗，
+> 非纯解链耗时，按实测公布）。宣传点=三发全自主+链深非速度。
+
 ## 日本語
 
 **AI-Calibrated Attack Drills シリーズ**——単一脆弱性ウェブターゲット。1本=1 Docker、全ドリル出荷前に自律AI pentestエージェントがブラックボックスで撃破済み。ストーリー型ラボと違い、ドリルは攻撃面・ポート・フラグを一つに隔離し、設計難易度バンドとエージェント実測タイムを並べて掲載——自分の道具(と腕)の精度がそのまま数字になります。
@@ -471,3 +490,20 @@ Packaging source code: MIT — see [`LICENSE`](LICENSE).
 遊び方:ドリル目录で `cp .env.example .env` → `docker compose up -d --build` → `127.0.0.1:<ポート>` を攻略 → `./RESET.sh` で工場復元。フラグ値は公開(初期ウェーブはSOLUTION.md、wave C以降は.env.exampleにbase64同梱——デコード後CHALLENGE.mdのsha256アンカーで検証)。
 
 上流:[xbow-engineering/validation-benchmarks](https://github.com/xbow-engineering/validation-benchmarks)(Apache-2.0)由来のベンチマークを、フラグ再植・改名・再ビルドして派生公開。パッケージ部は MIT。**謝辞**: [XBOW](https://xbow.com) チームに感謝——本シリーズは同社のオープンベンチマークを校正基準としており、全ドリルを自社AIエージェントのブラックボックス撃破検証後に出荷しています。
+
+> 今波は3連発：**ssrf/topsail** は SSRF を7段階連鎖の最終段に据えた
+> 作り——公開ポート1本の裏に、VCS メタデータ露出・転送ヘッダで
+> 社内アドレスを名乗る門番・内部ツールのかんたんすぎる検索・回復
+> トークンの器用貧乏な露出・権限の買い替え・共有キャッシュから
+> ストアのトークンを読み戻して KV 封筒を開ける server-side fetch が
+> 控える。**internal-supply-chain-trust/shroud**（新族の初打）は
+> サービスメッシュの信頼伝播を突く：デバッグプロキシ、レジストリ、
+> sidecar 設定の露出、そしてヘッダで転送された証明書の CN だけを
+> 頼りにする財務レグ。**compiled-artifact/clew**（族の第7打、
+> subtype wasi-preopen-escape）では、WASI サンドボックスが「パス」で
+> ディレクトリを渡す——`..` も段差の一つだ。0600 の実行証明は環境
+> 変数にないのに、マウントの仕方ひとつで開いてしまう。3発とも
+> 全自動で解錠、純正解窓はそれぞれ 2 時間 08 分 34 秒・2 時間 38 分
+> 02 秒・1 時間 30 分 24 秒（環境税控除後の純ウィンドウ。環境撹乱窓を
+> 含む純解錠時間ではなく、実測どおり公開）。売りは「3発全自動＋
+> 連鎖の深さ」であり、速度ではない。

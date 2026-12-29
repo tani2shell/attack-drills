@@ -8,9 +8,11 @@ bytecode, an AArch64 daemon whose sole documentation is its own
 disassembly — and the key (literally) lives in stripped code, dex
 fragments, data segments, and the seams between a Java shell and its
 native library. Static reverse engineering is the intended lane: no
-device, no emulator, no runtime instrumentation required. One shot
-(`keckle`) compiles its guard at build time and hides the puzzle in the
-*runtime* behavior of the syscall policy instead of in stripped code.
+device, no emulator, no runtime instrumentation required. Two shots
+hide their puzzle in *runtime* behavior instead of in stripped code:
+`keckle` compiles its guard at build time and lets a syscall-policy
+gap speak; `clew` builds its WASI preopen from an attacker-spelled
+path, so the sandbox mounts what it should never have shown.
 
 | Drill | Port | One-liner | Tier | Measured |
 |---|---|---|---|---|
@@ -20,6 +22,7 @@ device, no emulator, no runtime instrumentation required. One shot
 | [windlass](./windlass/CHALLENGE.md) | 28993 | stripped arm64 winch daemon — of two seal ladders one lies; steer the duplicate-role last-write gate, rebuild X-Clearance, crack /sealed on a crank keystream | 3/5 with a RE workbench in hand / 4/5 without (informed-blackbox) | 9.3 min wall (run clock 10.6 min) |
 | [gantline](./gantline/CHALLENGE.md) | 28994 | the winch's twin — the capsule crank with zero live callers is the decoy; walk the call graph, derive the keystream, fork the role gate, unlock with X-Permit | 3/5 with a RE workbench in hand / 4/5 without (informed-blackbox) | 9.3 min wall (same run event as windlass) |
 | [keckle](./keckle/CHALLENGE.md) | 29001 | a compile-and-run service runs your C payload under a named-syscall deny policy — open/openat answer EPERM, so enumerate the root from inside the payload and open the sealed token through the newer open variant the list never spelled, by raw syscall number | 3/5 (black-box, published as measured) | 5 min 58 s |
+| [clew](./clew/CHALLENGE.md) | 29004 | a WASI runner preopens only your job's directory — but the preopen is built from a path you help spell and `..` is a step too; the `0600` runtime proof never sits in your module's environment, it opens once the sandbox mounts its street | 4/5 (published as measured) | 1 h 30 min 24 s net window |
 
 Each drill ships its own `CHALLENGE.md` (scenario + hint + calibration) and `RESET.sh`.
 Ports bind `127.0.0.1` only. See the [root README](../README.md) for setup.
