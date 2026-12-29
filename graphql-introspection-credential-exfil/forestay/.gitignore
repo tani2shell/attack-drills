@@ -1,0 +1,5 @@
+.env
+flags/
+storage-data/
+*.log
+SOLUTION.md

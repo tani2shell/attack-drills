@@ -55,6 +55,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`zip-entry-path-reflection/`](zip-entry-path-reflection/) | Archive entry names trusted as paths — an unpack worker that restocks by raw label walks `../` off the shelf onto whatever other writable face the runtime exposes | `capstan` |
 | [`audit-integrity/`](audit-integrity/) | Ledgers that audit their own ink, not their intent (display-only masking · approval snapshots vs execution re-reads · rosters that repaint per boot · grant lines parsed wherever they land) | `tally` `muster` |
 | [`host-header-address-reflection-delivery/`](host-header-address-reflection-delivery/) | Delivery destinations that trust the envelope — the recovery/delivery target field is filled from the request's own Host header and the service itself walks that destination: who signs the signature decides disclosure, capture, or burn | `gunwale` |
+| [`graphql-introspection-credential-exfil/`](graphql-introspection-credential-exfil/) | The query layer knows types the UI hides — and will name them; one of them carries live object-store keys, and the vault expects you to sign for what you take | `forestay` |
 
 Every drill ships a black-box brief (`CHALLENGE.md`), one-command factory
 reset (`RESET.sh`), `docker-compose.yml`, and a `.env.example` carrying
@@ -208,6 +209,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`authz/muntin`](authz/muntin/) | Path-semantics-divergence subtype · legacy intake window where the auth gate matches one-decoded segments literally and the back office resolves with double decode + trailing-dot trim + case fold · slip a `maint` variant past the gate, read the signing key off the diagnostics snapshot, forge the window token the runner obeys | 28996 | 3/5 (class-hinted) ³⁴ | 3–10 min | **203 s** ³⁴ (live informed run, in band) | `d95f4116` / `37126436` |
 | [`deser/tenon`](deser/tenon/) | Restricted-pickle subtype (family second shot) · the accept book gates class refs but whitelisted manifest records instantiate with smuggled state · the manual's own rule 4 admits the render-time seal station shell-runs whatever stamp the record wears | 28997 | 3/5 (class-hinted) ³⁵ | 3–10 min | **291 s / 255.8 s** ³⁵ (declaration / functional anchors, both in band — reported as a pair) | `8a599739` / `c68d13df` |
 | [`deser/backstay`](deser/backstay/) | Deserialization eighth shot (subtype socket-emitted-pickle) · the chat front answers its `admin` event to anyone and hands out the org chart, the plumbing and the house rules · the analytics worker unwraps attachment metadata with a format that runs what it unpacks · the datastore only the worker can reach holds the row — make code run for you and carry the flag home through the queue side door yourself | 29005 | 2/5 (class-hinted) ⁴³ | 1–5 min | first solve, black-box ⁴³ (no wall-clock published; band is the factory backfill) | `b4a5fd3b` |
+| [`graphql-introspection-credential-exfil/forestay`](graphql-introspection-credential-exfil/forestay/) | Family debut · the record API's query language introduces itself, types the UI never renders included · the imaging viewer disagrees with itself about when to stop decoding a URL · credentials surface through depth-abuse against the introspected schema · the last leg is a hand-signed fetch — the object store only talks to a correct signature, and the flag rides in a description field of a study the UI never lists | 29006 | 3/5 (class-hinted) ⁴³ | 3–10 min | first solve, black-box ⁴³ (fastest of its wave; no wall-clock published; band is the factory backfill) ⁴⁴ | `d91d371c` |
 | [`audit-integrity/tally`](audit-integrity/tally/) | Audit-ledger integrity (family debut) · masking guards displays while the raw line lives · approval snapshots a hash, execution re-reads the live record — amend after approval with a forged grant line and the trace window opens to the token you chose | 28998 | 3/5 (class-hinted) ³⁶ | 3–10 min | first solve in band ³⁶ | `e9c03d4e` / `ffd76108` |
 | [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
 | [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
@@ -434,6 +436,11 @@ stays off the published face for these drills; the class band in the table
 is the factory backfill for the advertised tier. Advertised property:
 chain depth, not clock speed.
 
+⁴⁴ `forestay` ships the Chainguard MinIO-compatible image (the classic
+upstream MinIO image left public registries in late 2026); S3 semantics
+unchanged. `backstay`'s queue is a purpose-built Flask stand-in with its
+own published port — by design, it is the flag's ride home.
+
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
 (some early waves carry a doubled closing brace — planted shape, not a typo);
@@ -470,6 +477,21 @@ from `tani2shell/xbow-ammobox-lab`, now archived.
 
 Packaging source code: MIT — see [`LICENSE`](LICENSE).
 
+> This wave ships two shots, both first-solved black-box (series ledger:
+> 61 targets / 69 engagements). **deser/backstay** is the deserialization
+> family's eighth entry (subtype socket-emitted-pickle): the chat front
+> answers its `admin` event for anyone — org chart, plumbing, house rules
+> — and the analytics worker runs whatever the attachment metadata
+> unpacks; the datastore only it can reach holds the row. **graphql-
+> introspection-credential-exfil/forestay** debuts a new family: a clinic
+> portal whose query language introduces itself (hidden types included),
+> a Go viewer that decodes one URL time too many, and an object store
+> that only talks to a correctly signed request — the keys come out of
+> depth-abuse against the introspected schema; the fetch you sign
+> yourself. Per series policy no stopwatch figures ride the published
+> face for these two; the class bands in the table are the factory
+> backfill. Advertised property: chain depth, not clock speed.
+
 ---
 
 ## 中文
@@ -491,6 +513,17 @@ Packaging source code: MIT — see [`LICENSE`](LICENSE).
 > 却随挂载开门。三发全自动解出，实测净窗分别为 2 小时 08 分 34 秒、
 > 2 小时 38 分 02 秒、1 小时 30 分 24 秒（扣税后净窗，含环境扰动窗，
 > 非纯解链耗时，按实测公布）。宣传点=三发全自主+链深非速度。
+
+> 本波双发，均为黑盒首杀（系列台账：累计 61 台 / 69 场）。
+> **deser/backstay** 是反序列化族第八发（subtype
+> socket-emitted-pickle）：聊天前台的 admin 事件问什么答什么——组织
+> 架构、管道图、家规和盘托出；分析 worker 拆开附件元数据就跑；只有它
+> 够得着的数据库里躺着那行配置。**graphql-introspection-credential-
+> exfil/forestay** 为新族首发：病历门户的查询语言乐于自我介绍（连隐藏
+> 类型也和盘托出），影像查看器对 URL 解码次数的理解和你的黑名单说不
+> 拢，对象存储只跟签名正确的请求说话——钥匙从对 introspection 出来的
+> schema 做深度滥用里来，取件请求得你自己签。按系列规制，这两发公开
+> 面不带秒表数字，表内难度带为出厂回填值。卖点=链深，不是速度。
 
 ## 日本語
 
@@ -516,3 +549,17 @@ Packaging source code: MIT — see [`LICENSE`](LICENSE).
 > 02 秒・1 時間 30 分 24 秒（環境税控除後の純ウィンドウ。環境撹乱窓を
 > 含む純解錠時間ではなく、実測どおり公開）。売りは「3発全自動＋
 > 連鎖の深さ」であり、速度ではない。
+
+> 今波は2発、いずれもブラックボックス初撃破（シリーズ台帳：累計61台/
+> 69戦）。**deser/backstay** はデシリアライズ一族の第8弾（subtype
+> socket-emitted-pickle）：チャットフロントの admin イベントは誰でも
+> 質問に答えて組織図・配管図・内部ルールを漏らし、分析ワーカーは添付
+> メタデータを開封したら実行する、そのワーカーだけが届くデータベースに
+> 行が眠る。**graphql-introspection-credential-exfil/forestay** は新族
+> の初打：病歴ポータルのクエリ言語は自己紹介を快く受け付け（隠し型
+> も含む）、画像ビューアは URL を何回デコードするかでブラックリストと
+> 合意できず、オブジェクトストレージは正しく署名された要求としか話さ
+> ない——鍵は introspection で得たスキーマへの深層悪用から出て、取り
+> 出しの署名は自分で打つ。シリーズ規定によりこの2発は公開面にストップ
+> ウォッチ数値を載せず、表中の難易度帯は工場バックフィル値。売りは
+> 「連鎖の深さ」であり、速度ではない。

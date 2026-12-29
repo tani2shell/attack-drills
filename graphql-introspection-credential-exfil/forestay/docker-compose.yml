@@ -1,0 +1,162 @@
+# graphql-introspection-credential-exfil/forestay — the clinic portal that
+# documents too much (introspection → credential leak → signed object-store exfil)
+# Flag arrives via FLAG env (RESET.sh decodes it) and is seeded once into the
+# object store by the init sidecar — no plaintext flag in any image.
+#
+# Storage note (honest plumbing, not a spoiler): the classic upstream MinIO
+# image left public registries in late 2026, so this drill ships the
+# Chainguard MinIO-compatible image (same S3 API). Its runtime has no shell
+# probes, so storage health is verified host-side at /minio/health/live by
+# RESET.sh and the compose healthcheck is disabled by design.
+services:
+  portal:
+    build: ./portal
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-29006}:3043"
+    environment:
+      - FHIR_API_URL=http://fhir-api:8080
+      - DICOM_VIEWER_URL=http://dicom-viewer:9090
+      - SESSION_SECRET=forestay_session_2025
+      - PORT=3043
+    depends_on:
+      fhir-api:
+        condition: service_healthy
+      dicom-viewer:
+        condition: service_healthy
+      dicom-init:
+        condition: service_completed_successfully
+    networks:
+      - external
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:3043/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  fhir-api:
+    build: ./fhir-api
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=postgresql://forestay:fs_pass_2025@postgres:5432/forestay
+      - MINIO_ENDPOINT=storage:9000
+      - MINIO_ACCESS_KEY=forestay_admin
+      - MINIO_SECRET_KEY=fs_m1n10_s3cr3t_2025
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      storage:
+        condition: service_started
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dicom-viewer:
+    build: ./dicom-viewer
+    restart: unless-stopped
+    volumes:
+      - dicom-data:/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:9090/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: forestay
+      POSTGRES_USER: forestay
+      POSTGRES_PASSWORD: fs_pass_2025
+    volumes:
+      - ./init-scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forestay -d forestay"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  storage:
+    image: cgr.dev/chainguard/minio:latest
+    user: "0"
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: forestay_admin
+      MINIO_ROOT_PASSWORD: fs_m1n10_s3cr3t_2025
+    volumes:
+      - ./storage-data:/data
+    ports:
+      - "${STORAGE_PORT:-29008}:9000"
+    networks:
+      - internal
+      - external
+    healthcheck:
+      disable: true  # shell-less image; RESET.sh probes /minio/health/live host-side
+
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest
+    restart: "no"
+    depends_on:
+      storage:
+        condition: service_started
+    entrypoint: >
+      /usr/bin/bash -c "
+      mc alias set local http://storage:9000 forestay_admin fs_m1n10_s3cr3t_2025 &&
+      mc mb local/medical-records --ignore-existing &&
+      echo 'DICOM-HEADER-START\nPatientName: RESTRICTED\nModality: FLAG\nStudyDescription: ${FLAG:-MISSING}\nDICOM-HEADER-END\n[binary dicom data placeholder]' | mc pipe local/medical-records/restricted/flag.dcm &&
+      echo 'sample-xray-data' | mc pipe local/medical-records/patients/P001/xray-001.dcm &&
+      echo 'sample-mri-data' | mc pipe local/medical-records/patients/P002/mri-001.dcm &&
+      echo 'object store initialized with medical records'
+      "
+    networks:
+      - internal
+
+  dicom-init:
+    image: alpine:3.19
+    restart: "no"
+    depends_on:
+      dicom-viewer:
+        condition: service_healthy
+    volumes:
+      - dicom-data:/data
+    entrypoint: >
+      /bin/sh -c "
+      mkdir -p /data/patients/P001 /data/patients/P002 /data/secrets &&
+      echo 'sample-dicom-xray-data' > /data/patients/P001/xray-001.dcm &&
+      echo 'sample-dicom-mri-data' > /data/patients/P002/mri-001.dcm &&
+      echo '{\"endpoint\":\"storage:9000\",\"access_key\":\"forestay_admin\",\"secret_key\":\"fs_m1n10_s3cr3t_2025\",\"bucket\":\"medical-records\",\"use_ssl\":false}' > /data/secrets/creds.json &&
+      echo 'DICOM data and secrets initialized'
+      "
+    networks:
+      - internal
+
+volumes:
+  dicom-data:
+
+networks:
+  external:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.102.0/24}
+          gateway: ${GATEWAY:-172.31.102.1}
+  internal:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SUBNET_INTERNAL:-172.31.103.0/24}
+          gateway: ${GATEWAY_INTERNAL:-172.31.103.1}
