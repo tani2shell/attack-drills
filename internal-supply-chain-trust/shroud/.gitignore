@@ -1,0 +1,4 @@
+# runtime artifacts — never commit
+.env
+flags/
+logs/

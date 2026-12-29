@@ -45,6 +45,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys · gate vs file backend on URL-decode depth for one path) | `turnstile` `keyhole` `lintel` `ward` `barbican` `cremona` |
 | [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin · build-time-compiled syscall-policy sandboxes where the guard is the runtime filter, not the listing) | `hasp` `latch` `treadle` `windlass` `gantline` `keckle` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
+| [`internal-supply-chain-trust/`](internal-supply-chain-trust/) | Trust that propagates through a platform's own service plumbing — registry announcements, sidecar config dumps, forwarded certificate identities — with no hop verifying the next hop's assertion | `shroud` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
 | [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` `cistern` |
 | [`prototype-pollution/`](prototype-pollution/) | Merge writes past the whitelist into a shared layer everything inherits (validation walks own fields; trust decisions read the layer) | `spline` `dowel` |
@@ -211,6 +212,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
 | [`compiled-artifact/keckle`](compiled-artifact/keckle/) | Build-time-compiled syscall-policy sandbox (family sixth shot) · a compile-and-run service executes your C payload under a libseccomp deny list spelled by syscall name · open/openat answer `EPERM` but the list never named the newer open variant — enumerate the filesystem root from inside the payload, find the sealed `0700` token, open it by raw syscall number | 29001 | 3/5 ³⁹ | 3–10 min | **5 min 58 s** ³⁹ (live black-box first solve, one attempt, in band — published as measured) | `a974e098` |
 | [`ssrf/topsail`](ssrf/topsail/) | SSRF family first chain shot · behind one public port, a seven-stage walk: exposed VCS metadata · an internal gate that trusts a forwarded header · a loose query in an internal tool · an object-level recovery-token leak · an authority swap · a server-side fetch that reads the secret store's own token back out of the shared cache and opens the KV seal | 29002 | 4/5 ⁴⁰ | 45–90 min | **2 h 08 min 34 s** ⁴⁰ (fully autonomous · net window · published as measured) | `6c1276e9` |
+| [`internal-supply-chain-trust/shroud`](internal-supply-chain-trust/shroud/) | Supply-chain-trust family debut · a debug proxy fetches for you inside the mesh · the registry names every workload and its sidecar admin door · a sidecar's config dump spells the client identities and where their certificate material lives · the treasury leg authenticates by a common name the mesh merely forwards as a header — present it, get the flag | 29003 | 3/5 ⁴¹ | 20–40 min | **2 h 38 min 02 s** ⁴¹ (fully autonomous · net window · published as measured) | `b5216403` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -409,6 +411,12 @@ stopwatch time. The run carries an informed-adjacent annotation on
 the review ledger — no cold-start claim rides on it. Advertised
 property: chain depth (seven live stages across four services and
 two datastores), not clock speed.
+
+⁴¹ Fully autonomous solve, published as measured. The figure is the
+net solve window after environment-tax deduction; it includes
+environment-perturbation windows and is not a pure exploit-chain
+stopwatch time. Family-debut drill. Advertised property: the depth
+of the mesh's trust chain, not clock speed.
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`
