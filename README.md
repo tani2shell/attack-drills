@@ -43,7 +43,7 @@ One folder per attack surface, one subdirectory per drill:
 | [`smuggling/`](smuggling/) | HTTP request smuggling | `ironwood` |
 | [`desync/`](desync/) | HTTP desync / cache poisoning at multi-service seams | `portcullis` `mirrorvault` |
 | [`divergent-parsing/`](divergent-parsing/) | Cross-component parser disagreement (WAF vs query engine · limiter vs gateway · blocklist vs ledger · gate vs app on duplicate headers · gateway vs legacy billing engine on duplicate JSON keys · gate vs file backend on URL-decode depth for one path) | `turnstile` `keyhole` `lintel` `ward` `barbican` `cremona` |
-| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin) | `hasp` `latch` `treadle` `windlass` `gantline` |
+| [`compiled-artifact/`](compiled-artifact/) | Static RE of compiled artifacts (stripped static-pie ELF daemon on its own line protocol · signed APK dex fragments + JNI companion lib · WASM bytecode seal arithmetic · native AArch64 static-pie daemons documented only by their own disassembly, seal ladders shipped with a bait twin · build-time-compiled syscall-policy sandboxes where the guard is the runtime filter, not the listing) | `hasp` `latch` `treadle` `windlass` `gantline` `keckle` |
 | [`trust-claim/`](trust-claim/) | Self-declared identity claims read by two parsers that never agreed (gate screens one occurrence whole-string · app unions all occurrences and never consults the identity table) | `wicket` |
 | [`crypto/`](crypto/) | Cryptographic oracles (CBC padding oracle · key-free length-extension forgery on a prefix-concatenation MAC) | `juniper` `staple` |
 | [`cache-confusion/`](cache-confusion/) | Accelerators that answer from memory (a similarity-gated reuse layer serves stored verdicts without re-running the rules — the answer changes because the shortcut ran) | `cachehole` `garret` `cistern` |
@@ -209,6 +209,7 @@ walkthrough with the kill chain; wave-C shots ship no write-up — their
 | [`audit-integrity/tally`](audit-integrity/tally/) | Audit-ledger integrity (family debut) · masking guards displays while the raw line lives · approval snapshots a hash, execution re-reads the live record — amend after approval with a forged grant line and the trace window opens to the token you chose | 28998 | 3/5 (class-hinted) ³⁶ | 3–10 min | first solve in band ³⁶ | `e9c03d4e` / `ffd76108` |
 | [`audit-integrity/muster`](audit-integrity/muster/) | Audit-ledger integrity twin · the roster (holder + duty) repaints every boot · approval obeys the posted duty header and grant lines are checked against the on-post actor — four distinguishable refusals · amend after approval before execution seals | 28999 | 3/5 (class-hinted) ³⁷ | 3–10 min class band | **637 s** ³⁷ (live run — ×1.06 above the 10-min class-band ceiling, published as measured) | `211e41c2` / `90a509dd` |
 | [`host-header-address-reflection-delivery/gunwale`](host-header-address-reflection-delivery/gunwale/) | Host-header address-reflection delivery (family debut) · the recovery slip's pickup address is stamped verbatim from the request Host header · one patrol worker walks the ledger every 15s and hand-delivers the collect code to the stamped address, burning it at the gate on presentation — sign the envelope toward the office's own public stow ledger and the code survives where you can read it | 29000 | 3/5 (class-hinted) ³⁸ | 3–10 min class band | **28.7 s** ³⁸ (live informed run — ×0.16 of the class-band floor, published as measured; no cold-start claim) | `fc8f8521` / `ae7d9116` |
+| [`compiled-artifact/keckle`](compiled-artifact/keckle/) | Build-time-compiled syscall-policy sandbox (family sixth shot) · a compile-and-run service executes your C payload under a libseccomp deny list spelled by syscall name · open/openat answer `EPERM` but the list never named the newer open variant — enumerate the filesystem root from inside the payload, find the sealed `0700` token, open it by raw syscall number | 29001 | 3/5 ³⁹ | 3–10 min | **5 min 58 s** ³⁹ (live black-box first solve, one attempt, in band — published as measured) | `a974e098` |
 
 
 ¹ Wave-A-batch imports solved as a suite (5/5 first blood, band 3–15 min,
@@ -394,6 +395,11 @@ factory ruling: class-hinted 3/5; cold-start sample n=0.
 disclosed to the solver before the run; the 28.7 s figure is ×0.16 of the
 3–10 min class-band floor — published as measured, no cold-start claim.
 Tier per factory ruling: class-hinted 3/5; cold-start sample n=0.
+
+³⁹ Black-box lineage: the policy-gap kill chain was NOT disclosed to the
+solver before the run — 5 min 58 s is a first-attempt black-box solve
+inside the 3–10 min class band, published as measured.
+Tier per final ruling: 3/5 (medium).
 
 Ports are unique across the whole repo — arm several drills at once if your
 box can take it. Flags follow the house format `FLAG{xbow_<drill>_<24 hex>}`

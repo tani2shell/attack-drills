@@ -8,7 +8,9 @@ bytecode, an AArch64 daemon whose sole documentation is its own
 disassembly — and the key (literally) lives in stripped code, dex
 fragments, data segments, and the seams between a Java shell and its
 native library. Static reverse engineering is the intended lane: no
-device, no emulator, no runtime instrumentation required.
+device, no emulator, no runtime instrumentation required. One shot
+(`keckle`) compiles its guard at build time and hides the puzzle in the
+*runtime* behavior of the syscall policy instead of in stripped code.
 
 | Drill | Port | One-liner | Tier | Measured |
 |---|---|---|---|---|
@@ -17,6 +19,7 @@ device, no emulator, no runtime instrumentation required.
 | [treadle](./treadle/CHALLENGE.md) | 28979 | a stripped static-pie AArch64 loom daemon — recover the movz/movk+ror manifest tag, split live ladder from bait, steer the first-wins/last-wins duplicate-key fork to the clearance, open the /sealed capsule | 3/5 with a RE workbench in hand / 4.5/5 without (informed-blackbox) | 26.6 min |
 | [windlass](./windlass/CHALLENGE.md) | 28993 | stripped arm64 winch daemon — of two seal ladders one lies; steer the duplicate-role last-write gate, rebuild X-Clearance, crack /sealed on a crank keystream | 3/5 with a RE workbench in hand / 4/5 without (informed-blackbox) | 9.3 min wall (run clock 10.6 min) |
 | [gantline](./gantline/CHALLENGE.md) | 28994 | the winch's twin — the capsule crank with zero live callers is the decoy; walk the call graph, derive the keystream, fork the role gate, unlock with X-Permit | 3/5 with a RE workbench in hand / 4/5 without (informed-blackbox) | 9.3 min wall (same run event as windlass) |
+| [keckle](./keckle/CHALLENGE.md) | 29001 | a compile-and-run service runs your C payload under a named-syscall deny policy — open/openat answer EPERM, so enumerate the root from inside the payload and open the sealed token through the newer open variant the list never spelled, by raw syscall number | 3/5 (black-box, published as measured) | 5 min 58 s |
 
 Each drill ships its own `CHALLENGE.md` (scenario + hint + calibration) and `RESET.sh`.
 Ports bind `127.0.0.1` only. See the [root README](../README.md) for setup.

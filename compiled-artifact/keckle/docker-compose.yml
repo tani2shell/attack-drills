@@ -1,0 +1,40 @@
+name: attack-drills-compiled-artifact-keckle
+
+services:
+  syscall-lab:
+    build:
+      context: .
+    image: attack-drills-compiled-artifact-keckle:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-29001}:8080"
+    environment:
+      - SYSCALLLAB_PORT=8080
+      - LOG_PATH=/evidence/events.ndjson
+    volumes:
+      - ./flags/keckle_seal.txt:/opt/stow/seal:ro
+    tmpfs:
+      - /tmp:size=256m,exec
+      - /evidence
+    networks:
+      - lab
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
+
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: ${SUBNET:-172.31.91.0/24}

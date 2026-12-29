@@ -1,0 +1,3 @@
+# runtime artifacts — the decoded flag material lives here, not in git
+.env
+flags/
